@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 import org.ligi.passandroid.R
 
 /**
- * Scans a barcode with the camera or reads it from a picked image.
+ * Scans a barcode with the camera or reads it from a picked image or PDF.
  * Returns the barcode in [EXTRA_SCAN_RESULT] and its ZXing format name in [EXTRA_SCAN_RESULT_FORMAT].
  */
 class ScanBarcodeActivity : AppCompatActivity() {
@@ -34,9 +34,9 @@ class ScanBarcodeActivity : AppCompatActivity() {
         }
     }
 
-    private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    private val filePickerLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            decodePickedImage(uri)
+            decodePickedFile(uri)
         } else if (hasCameraPermission()) {
             camera.start()
         }
@@ -52,7 +52,7 @@ class ScanBarcodeActivity : AppCompatActivity() {
             onToggleTorch = { camera.toggleTorch() },
             onReadImage = {
                 camera.stop()
-                imagePickerLauncher.launch("image/*")
+                filePickerLauncher.launch(arrayOf("image/*", "application/pdf"))
             },
             onSwitchCamera = { camera.switchLens() },
         )
@@ -84,11 +84,17 @@ class ScanBarcodeActivity : AppCompatActivity() {
     private fun hasCameraPermission() =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
-    private fun decodePickedImage(uri: Uri) {
+    private fun decodePickedFile(uri: Uri) {
         camera.stop()
         lifecycleScope.launch {
             val barcode = withContext(Dispatchers.Default) {
-                runCatching { contentResolver.loadPickedImage(uri)?.let(decoder::decode) }.getOrNull()
+                runCatching {
+                    if (contentResolver.isPdf(uri)) {
+                        contentResolver.findBarcodeInPdf(uri, decoder)
+                    } else {
+                        contentResolver.loadPickedImage(uri)?.let { decoder.decode(it) }
+                    }
+                }.getOrNull()
             }
             if (barcode != null) {
                 deliverResult(barcode)

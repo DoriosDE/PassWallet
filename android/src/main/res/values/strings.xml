@@ -69,9 +69,9 @@
     <string name="scan_title">Scan code</string>
     <string name="scan_hint">Place the QR or barcode inside the frame</string>
     <string name="scan_flash">Flash</string>
-    <string name="scan_read_image">Read image</string>
+    <string name="scan_read_image">Read image or PDF</string>
     <string name="scan_rotate_camera">Rotate camera</string>
-    <string name="scan_image_failed">Could not read a QR or barcode from this image.</string>
+    <string name="scan_image_failed">Could not read a QR or barcode from this file.</string>
     <string name="camera_permission_required">Camera permission is required to scan barcodes.</string>
     <string name="categories_voucher">Voucher</string>
     <string name="edit_time">Date &amp; time</string>

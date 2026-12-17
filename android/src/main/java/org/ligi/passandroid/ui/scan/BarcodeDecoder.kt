@@ -35,9 +35,13 @@ class BarcodeDecoder {
     /** the barcode in a camera frame, or null */
     fun decode(image: ImageProxy): ScannedBarcode? = decode(image.toLuminanceSource())
 
-    /** the barcode in [bitmap], also when the picture is turned by 90, 180 or 270 degrees, or null */
-    fun decode(bitmap: Bitmap): ScannedBarcode? {
-        return listOf(0f, 90f, 180f, 270f).firstNotNullOfOrNull { degrees ->
+    /**
+     * the barcode in [bitmap], or null - with [tryTurned] also when the picture is turned by 90, 180 or 270 degrees
+     * (not needed for PDF pages, which are upright)
+     */
+    fun decode(bitmap: Bitmap, tryTurned: Boolean = true): ScannedBarcode? {
+        val turns = if (tryTurned) listOf(0f, 90f, 180f, 270f) else listOf(0f)
+        return turns.firstNotNullOfOrNull { degrees ->
             val candidate = if (degrees == 0f) bitmap else rotateBitmap(bitmap, degrees)
             try {
                 candidate?.let { decodePixels(it.width, it.height, it.pixels()) }

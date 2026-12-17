@@ -68,9 +68,9 @@
     <string name="scan_title">Code scannen</string>
     <string name="scan_hint">QR- oder Barcode im Rahmen platzieren</string>
     <string name="scan_flash">Blitz</string>
-    <string name="scan_read_image">Bild einlesen</string>
+    <string name="scan_read_image">Bild oder PDF einlesen</string>
     <string name="scan_rotate_camera">Kamera wechseln</string>
-    <string name="scan_image_failed">In diesem Bild wurde kein QR- oder Barcode gefunden.</string>
+    <string name="scan_image_failed">In dieser Datei wurde kein QR- oder Barcode gefunden.</string>
     <string name="camera_permission_required">Zum Scannen von Barcodes wird die Kameraberechtigung benötigt.</string>
     <string name="categories_voucher">Gutschein</string>
     <string name="edit_time">Datum &amp; Uhrzeit</string>

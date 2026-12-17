@@ -3,9 +3,7 @@ package org.ligi.passandroid.importer
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
-import androidx.core.graphics.createBitmap
 import okio.buffer
 import okio.source
 import org.ligi.passandroid.templates.createPassForImageImport
@@ -13,6 +11,8 @@ import org.ligi.passandroid.templates.createPassForPDFImport
 import org.ligi.passandroid.model.ArchiveState
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
+import org.ligi.passandroid.pdf.PDF_MAGIC
+import org.ligi.passandroid.pdf.firstPdfPageResult
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
@@ -31,20 +31,13 @@ class ImageOrPdfImport(private val context: Context, private val passStore: Pass
     }
 
     private fun importPdf(file: File): String? = try {
-        if (file.source().buffer().use { it.readUtf8(4) } != "%PDF") {
+        if (file.source().buffer().use { it.readUtf8(4) } != PDF_MAGIC) {
             null
         } else {
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
-                PdfRenderer(descriptor).use { renderer ->
-                    renderer.openPage(0).use { page ->
-                        val widthPixels = context.resources.displayMetrics.widthPixels
-                        val ratio = page.height.toFloat() / page.width
-                        val pdfBitmap = createBitmap(widthPixels, (widthPixels * ratio).toInt())
-                        page.render(pdfBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-
-                        storePassShowing(createPassForPDFImport(context.resources)) { strip ->
-                            FileOutputStream(strip).use { pdfBitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                        }
+                descriptor.firstPdfPageResult(context.resources.displayMetrics.widthPixels, maxPages = 1) { pdfBitmap ->
+                    storePassShowing(createPassForPDFImport(context.resources)) { strip ->
+                        FileOutputStream(strip).use { pdfBitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     }
                 }
             }

@@ -68,9 +68,9 @@
     <string name="scan_title">Escanear código</string>
     <string name="scan_hint">Coloca el QR o código de barras dentro del marco</string>
     <string name="scan_flash">Flash</string>
-    <string name="scan_read_image">Leer imagen</string>
+    <string name="scan_read_image">Leer imagen o PDF</string>
     <string name="scan_rotate_camera">Rotar cámara</string>
-    <string name="scan_image_failed">No se pudo leer ningún QR o código de barras en esta imagen.</string>
+    <string name="scan_image_failed">No se pudo leer ningún QR o código de barras en este archivo.</string>
     <string name="camera_permission_required">Hace falta permiso de cámara para escanear códigos.</string>
     <string name="categories_voucher">Vale</string>
     <string name="edit_time">Fecha y hora</string>
