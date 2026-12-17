@@ -17,6 +17,7 @@ import org.ligi.passandroid.model.PassListEntry
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.PassStoreProjection
 import org.ligi.passandroid.model.pass.Pass
+import org.ligi.passandroid.ui.views.PassCardView
 import org.ligi.passandroid.ui.viewholder.PassListCardViewHolder
 import org.ligi.passandroid.ui.rendering.PassRenderers
 import org.ligi.passandroid.ui.passview.PassViewActivity
@@ -147,13 +148,14 @@ class PassAdapter(
         frontCard.requestLayout()
     }
 
-    /** a card peeking out behind the front card */
-    private fun createStackEdge(pass: Pass): View = MaterialCardView(passListActivity).apply {
+    /** a card peeking out behind the front card - with the outline of its category, like the front card */
+    private fun createStackEdge(pass: Pass): View = PassCardView(passListActivity).apply {
         radius = resources.getDimension(R.dimen.pass_card_corner_radius)
         cardElevation = 0f
         strokeWidth = resources.getDimensionPixelSize(R.dimen.pass_stack_stroke_width)
         strokeColor = ContextCompat.getColor(context, R.color.outline_variant)
         setCardBackgroundColor(pass.accentColor)
+        passType = pass.type
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
