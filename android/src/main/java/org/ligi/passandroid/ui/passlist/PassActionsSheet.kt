@@ -16,8 +16,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.ArchiveState
-import org.ligi.passandroid.model.PassGrouping
-import org.ligi.passandroid.model.PassGroups
 import org.ligi.passandroid.model.PassListEntry
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
@@ -32,7 +30,6 @@ internal class PassActionsSheet(
     private val context: Activity,
     private val passStore: PassStore,
     private val passes: List<Pass>,
-    private val groupingEnabled: Boolean = true,
 ) {
 
     private val pass = passes.first()
@@ -68,9 +65,7 @@ internal class PassActionsSheet(
             })
         }
 
-        if (groupingEnabled) {
-            addGroupActions(container, dialog)
-        }
+        addGroupActions(container, dialog)
     }
 
     private fun addGroupActions(container: LinearLayout, dialog: BottomSheetDialog) {
@@ -82,27 +77,17 @@ internal class PassActionsSheet(
             return
         }
 
-        if (groupCandidates().isNotEmpty()) {
+        if (passStore.groups.candidatesFor(pass).isNotEmpty()) {
             container.addView(createRow(R.drawable.ic_pass_group_24, R.color.accent, context.getString(R.string.pass_group_with)) {
                 dialog.dismiss()
                 showGroupPicker()
             })
         }
-        if (pass.grouping.group != null) {
+        if (passStore.groups.groupOf(pass) != null) {
             container.addView(createRow(R.drawable.ic_pass_ungroup_24, R.color.accent, context.getString(R.string.pass_group_remove)) {
                 ungroup(listOf(pass), R.string.pass_group_removed)
                 dialog.dismiss()
             })
-        }
-    }
-
-    /**
-     * Other passes in the same list (active or archive) this pass could be grouped with.
-     * Passes already in the same group are left out.
-     */
-    private fun groupCandidates(): List<Pass> {
-        return passStore.archive.passesIn(passStore.archive.stateOf(pass)).filter { candidate ->
-            candidate.id != pass.id && !(pass.grouping.group != null && candidate.grouping == pass.grouping)
         }
     }
 
@@ -112,7 +97,7 @@ internal class PassActionsSheet(
             subtitle = context.getString(R.string.pass_group_with_subtitle)
         )
 
-        PassGroups.group(groupCandidates()).forEach { entry ->
+        passStore.groups.candidatesFor(pass).forEach { entry ->
             val (target, label, icon) = when (entry) {
                 is PassListEntry.Single -> Triple(entry.pass, titleOf(entry.pass), R.drawable.ic_ticket_24)
                 is PassListEntry.Group -> Triple(
@@ -122,7 +107,7 @@ internal class PassActionsSheet(
                 )
             }
             container.addView(createRow(icon, R.color.accent, label) {
-                PassGroups.join(pass, target).forEach { passStore.save(it) }
+                passStore.groups.join(pass, target)
                 context.showPassListSnackbar(context.getString(R.string.pass_grouped))
                 dialog.dismiss()
             })
@@ -130,15 +115,8 @@ internal class PassActionsSheet(
     }
 
     private fun ungroup(passesToUngroup: List<Pass>, messageRes: Int) {
-        val previousGroupings = passesToUngroup.associateWith { it.grouping }
-        PassGroups.ungroup(passesToUngroup).forEach { passStore.save(it) }
-
-        context.showPassListSnackbar(context.getString(messageRes)) {
-            previousGroupings.forEach { (pass, grouping) ->
-                pass.grouping = grouping
-                passStore.save(pass)
-            }
-        }
+        val undo = passStore.groups.ungroup(passesToUngroup)
+        context.showPassListSnackbar(context.getString(messageRes)) { undo.undo() }
     }
 
     private fun createSheet(title: CharSequence, subtitle: CharSequence?): Pair<BottomSheetDialog, LinearLayout> {

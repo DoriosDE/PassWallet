@@ -30,12 +30,12 @@ class TestApp : App() {
 
     companion object {
 
-        val passStore = FixedPassListPassStore(emptyList())
         val settings = mock(Settings::class.java).apply {
             `when`(getSortOrder()).thenReturn(PassSortOrder.DATE_ASC)
             `when`(getPassesDir()).thenReturn(File(""))
             `when`(doTraceDroidEmailSend()).thenReturn(false)
         }
+        val passStore = FixedPassListPassStore(emptyList(), settings)
 
         /** stores one pass (with description and barcode) as the only pass and returns it */
         fun populatePassStoreWithSinglePass(): Pass {

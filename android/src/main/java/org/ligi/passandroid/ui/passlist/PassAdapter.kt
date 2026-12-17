@@ -12,10 +12,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import org.ligi.passandroid.R
 import org.ligi.passandroid.databinding.PassGroupItemBinding
-import org.ligi.passandroid.model.PassGroups
 import org.ligi.passandroid.model.PassListEntry
 import org.ligi.passandroid.model.PassStore
-import org.ligi.passandroid.model.PassStoreProjection
+import org.ligi.passandroid.model.ArchiveState
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.ui.views.PassCardView
 import org.ligi.passandroid.ui.viewholder.PassListCardViewHolder
@@ -27,32 +26,16 @@ import org.ligi.passandroid.ui.EXTRA_PASS_ID
 class PassAdapter(
         private val passListActivity: AppCompatActivity,
         private val passStore: PassStore,
-        private val passStoreProjection: PassStoreProjection
+        private val state: ArchiveState
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    private var entries: List<PassListEntry> = emptyList()
-
-    private var groupingEnabled = false
-
-    init {
-        rebuildEntries()
-    }
+    private var entries: List<PassListEntry> = passStore.groups.entriesIn(state)
 
     // the whole list is re-sorted and re-grouped on every change - there are no finer grained change events
     @SuppressLint("NotifyDataSetChanged")
-    fun refresh(groupingEnabled: Boolean) {
-        this.groupingEnabled = groupingEnabled
-        rebuildEntries()
+    fun refresh() {
+        entries = passStore.groups.entriesIn(state)
         notifyDataSetChanged()
-    }
-
-    private fun rebuildEntries() {
-        val passes = passStoreProjection.passList
-        entries = if (groupingEnabled) {
-            PassGroups.group(passes)
-        } else {
-            passes.map { PassListEntry.Single(it) }
-        }
     }
 
     override fun getItemViewType(position: Int) = when (entries[position]) {
@@ -83,13 +66,13 @@ class PassAdapter(
         card.contentDescription = titleOf(pass)
         card.setOnClickListener { openPass(pass) }
         card.setOnLongClickListener {
-            PassActionsSheet(passListActivity, passStore, listOf(pass), groupingEnabled).show()
+            PassActionsSheet(passListActivity, passStore, listOf(pass)).show()
             true
         }
     }
 
     /**
-     * A group is shown as a stack: only the front card (first pass) shows content, the other passes of the group
+     * A pass group is shown as stacked cards: only the front card (first pass) shows content, the other passes of the group
      * are thin edges peeking out above it.
      */
     private fun bindGroup(viewHolder: GroupViewHolder, group: PassListEntry.Group) {
@@ -106,7 +89,7 @@ class PassAdapter(
         )
         card.setOnClickListener { openPass(frontPass) }
         card.setOnLongClickListener {
-            PassActionsSheet(passListActivity, passStore, group.passes, groupingEnabled).show()
+            PassActionsSheet(passListActivity, passStore, group.passes).show()
             true
         }
     }

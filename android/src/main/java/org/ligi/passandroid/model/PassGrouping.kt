@@ -3,7 +3,8 @@ package org.ligi.passandroid.model
 import java.util.UUID
 
 /**
- * To which stack of passes a pass belongs.
+ * The group membership of a pass: to which pass group it belongs.
+ * Passes with the same membership form a pass group only within one list - see [PassGroups].
  */
 sealed class PassGrouping {
 
@@ -16,7 +17,7 @@ sealed class PassGrouping {
     /** taken out of a group by the user - never grouped automatically again */
     object UngroupedByUser : PassGrouping()
 
-    /** member of a group: all passes with the same [key] form one stack */
+    /** member of a group: all passes of a list with the same [key] form one pass group */
     data class InGroup(val key: String) : PassGrouping()
 
     companion object {

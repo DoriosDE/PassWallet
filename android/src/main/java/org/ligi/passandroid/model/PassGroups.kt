@@ -3,109 +3,123 @@ package org.ligi.passandroid.model
 import org.ligi.passandroid.model.pass.Pass
 
 /**
- * One row of the (grouped) pass list: either a single pass or a stack of passes that belong together.
+ * The pass groups of a [PassStore]: how a list (active or archive) is shown, which passes form a pass group,
+ * and joining, leaving and auto-grouping.
+ *
+ * A pass group is formed by at least two passes of the same list that share their group membership. A pass whose
+ * membership no other pass of its list shares is in no pass group, but keeps its membership, so it rejoins when
+ * a partner comes back to its list.
+ *
+ * The sort order and the grouping setting are read from [settings] on every call. With grouping switched off every
+ * pass is shown on its own and nothing is grouped - stored memberships stay untouched for when it is switched on again.
+ *
+ * @param saveAll writes the changed passes and announces the change once (nothing for an empty collection)
  */
-sealed class PassListEntry {
-    data class Single(val pass: Pass) : PassListEntry()
-    data class Group(val group: PassGrouping.InGroup, val passes: List<Pass>) : PassListEntry()
-}
+class PassGroups(
+    private val passStore: PassStore,
+    private val settings: Settings,
+    private val saveAll: (Collection<Pass>) -> Unit,
+) {
 
-object PassGroups {
+    /** puts back what [ungroup] changed */
+    fun interface Undo {
+        fun undo()
+    }
+
+    private val isEnabled get() = settings.isGroupingEnabled()
+
+    private fun listStateOf(pass: Pass) = passStore.archive.stateOf(pass)
+
+    /** the passes of the list in sort order, the members of a pass group collapsed into one entry where the first one is */
+    fun entriesIn(state: ArchiveState): List<PassListEntry> {
+        val passes = passStore.archive.passesIn(state).sortedWith(settings.getSortOrder().comparator())
+        return if (isEnabled) PassGroupRules.group(passes) else passes.map { PassListEntry.Single(it) }
+    }
+
+    /** the pass group [pass] is in - null when it is in none of its list or grouping is switched off */
+    fun groupOf(pass: Pass): PassListEntry.Group? = groupOf(pass, entriesIn(listStateOf(pass)))
+
+    private fun groupOf(pass: Pass, entries: List<PassListEntry>) = entries
+        .filterIsInstance<PassListEntry.Group>()
+        .firstOrNull { group -> group.passes.any { it.id == pass.id } }
 
     /**
-     * Collapses passes of the same group into one entry. The (already sorted) order is kept:
-     * a group appears at the position of its first member, members keep their relative order.
-     * Groups with only one member in the given list are shown as single passes.
+     * The passes to swipe through while looking at [pass]: its pass group, or - when it is in none -
+     * the passes of its list that are in no pass group either. In sort order.
      */
-    fun group(passes: List<Pass>): List<PassListEntry> {
-        val membersByGroup = passes.groupBy { it.grouping }
+    fun swipeSetFor(pass: Pass): List<Pass> {
+        val entries = entriesIn(listStateOf(pass))
+        return groupOf(pass, entries)?.passes
+            ?: entries.filterIsInstance<PassListEntry.Single>().map { it.pass }
+    }
 
-        val emittedGroups = HashSet<PassGrouping.InGroup>()
-        val result = ArrayList<PassListEntry>()
-
-        passes.forEach { pass ->
-            val group = pass.grouping.group
-            val members = group?.let { membersByGroup[it] }
-            if (group == null || members == null || members.size < 2) {
-                result.add(PassListEntry.Single(pass))
-            } else if (emittedGroups.add(group)) {
-                result.add(PassListEntry.Group(group, members))
+    /**
+     * What [pass] could be grouped with: the other entries of its list, without its own pass group.
+     * Empty with grouping switched off.
+     */
+    fun candidatesFor(pass: Pass): List<PassListEntry> {
+        if (!isEnabled) return emptyList()
+        val entries = entriesIn(listStateOf(pass))
+        val ownGroup = groupOf(pass, entries)
+        return entries.filter { entry ->
+            when (entry) {
+                is PassListEntry.Single -> entry.pass.id != pass.id
+                is PassListEntry.Group -> entry != ownGroup
             }
         }
-
-        return result
     }
 
-    /**
-     * Puts [pass] into the same group as [target]. If [target] is not in a group yet a new group is created.
-     * Returns the passes that were modified and need to be saved.
-     */
-    fun join(pass: Pass, target: Pass): List<Pass> {
-        val existingGroup = target.grouping.group
-        return if (existingGroup != null) {
-            pass.grouping = existingGroup
-            listOf(pass)
-        } else {
-            val newGroup = PassGrouping.newGroup()
-            pass.grouping = newGroup
-            target.grouping = newGroup
-            listOf(pass, target)
-        }
-    }
+    /** whether [pass] can join [target]: both in the same list, not yet in the same pass group, grouping switched on */
+    fun canJoin(pass: Pass, target: Pass): Boolean = isEnabled &&
+            pass.id != target.id &&
+            listStateOf(pass) == listStateOf(target) &&
+            (pass.grouping.group == null || pass.grouping != target.grouping)
 
     /**
-     * Removes the given passes from their groups and marks them as ungrouped by the user
-     * so neither the Passbook grouping nor the import matching groups them again.
+     * Puts [pass] into the pass group of [target] - or starts a new pass group of both when [target] is in none.
+     * Returns false, changing nothing, when they cannot be joined (see [canJoin]).
      */
-    fun ungroup(passes: List<Pass>): List<Pass> {
-        passes.forEach { it.grouping = PassGrouping.UngroupedByUser }
-        return passes
-    }
-
-    /**
-     * An update replaces the stored pass: keep the grouping of the previous version unless the
-     * updated pass brings its own Passbook group. Returns true when [updated] was changed.
-     */
-    fun keepGroupingAfterUpdate(previous: PassGrouping, updated: Pass): Boolean {
-        if (updated.grouping.group != null || previous == PassGrouping.None) return false
-        updated.grouping = previous
+    fun join(pass: Pass, target: Pass): Boolean {
+        if (!canJoin(pass, target)) return false
+        saveAll(PassGroupRules.join(pass, target))
         return true
     }
 
     /**
-     * Two passes belong together when they come from the same issuer (passTypeIdentifier), have the same type and
-     * description and are for the same day - e.g. several tickets for one event or the boarding passes of one journey.
-     * Passes without issuer or description (custom, image or PDF passes) never match.
+     * Takes the passes out of their pass groups for good: they are not grouped automatically again.
+     * The returned [Undo] gives them back their previous membership.
      */
-    fun belongTogether(a: Pass, b: Pass): Boolean {
-        if (a.id == b.id) return false
-        val issuer = a.passIdent?.takeIf { it.isNotBlank() } ?: return false
-        val description = a.description?.trim()?.takeIf { it.isNotEmpty() } ?: return false
-        return issuer == b.passIdent &&
-                a.type == b.type &&
-                description.equals(b.description?.trim(), ignoreCase = true) &&
-                a.calendarTimespan?.from?.toLocalDate() == b.calendarTimespan?.from?.toLocalDate()
+    fun ungroup(passes: Collection<Pass>): Undo {
+        val previousGroupings = passes.associate { it.id to it.grouping }
+        saveAll(PassGroupRules.ungroup(passes.toList()))
+
+        return Undo {
+            val restored = previousGroupings.mapNotNull { (id, grouping) ->
+                passStore.getPass(id)?.also { it.grouping = grouping }
+            }
+            saveAll(restored)
+        }
     }
 
     /**
-     * Automatically groups freshly imported [passes] with a matching pass from [candidates] (and with each other).
-     * Passes that are already grouped or were ungrouped by the user are left alone.
-     * Matches that are already in a group are preferred, so a new ticket joins an existing stack.
-     *
-     * Returns the passes that were changed and need to be saved.
+     * Auto-grouping of freshly imported passes with matching passes of the active list (and with each other),
+     * see [PassGroupRules.belongTogether]. Returns how many of the imported passes ended up in a pass group.
      */
-    fun autoGroup(passes: List<Pass>, candidates: List<Pass>): List<Pass> {
-        val changed = LinkedHashSet<Pass>()
-        val allCandidates = (candidates + passes).distinctBy { it.id }
+    fun autoGroup(importedIds: Collection<String>): Int {
+        if (!isEnabled) return 0
 
-        passes.forEach { pass ->
-            if (pass.grouping != PassGrouping.None) return@forEach
+        val importedPasses = importedIds.distinct().mapNotNull { passStore.getPass(it) }
+        val changed = PassGroupRules.autoGroup(importedPasses, passStore.archive.passesIn(ArchiveState.ACTIVE))
+        saveAll(changed)
+        return importedPasses.count { it in changed }
+    }
 
-            val matches = allCandidates.filter { belongTogether(pass, it) && it.grouping != PassGrouping.UngroupedByUser }
-            val target = matches.firstOrNull { it.grouping.group != null } ?: matches.firstOrNull() ?: return@forEach
-            changed.addAll(join(pass, target))
+    /**
+     * An update replaced a pass: [updated] keeps the [previous] membership unless it brings its own Passbook group.
+     */
+    fun keepMembershipAfterUpdate(previous: PassGrouping, updated: Pass) {
+        if (PassGroupRules.keepGroupingAfterUpdate(previous, updated)) {
+            saveAll(listOf(updated))
         }
-
-        return changed.toList()
     }
 }

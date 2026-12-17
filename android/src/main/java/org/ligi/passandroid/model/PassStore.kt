@@ -43,6 +43,9 @@ interface PassStore {
     /** notifies listeners of the store when the archive state of passes changes */
     val archive: PassArchive
 
+    /** the pass groups of the lists - saves and announces every change of a group membership once */
+    val groups: PassGroups
+
     /** matches the archive state with the passes in storage: unknown passes become active, gone passes are forgotten */
     fun syncArchiveWithStorage()
 }

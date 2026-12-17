@@ -1,16 +1,11 @@
 package org.ligi.passandroid.unittest
 
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.yield
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.ligi.passandroid.model.ArchiveState
 import org.ligi.passandroid.model.PassGrouping
-import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.PassVisualType
 import org.ligi.passandroid.update.applyUpdate
 import java.io.File
@@ -30,21 +25,11 @@ class TheFileSystemPassStore {
 
     private fun pass(id: String, description: String) = TestPassDirectory.pass(id, description)
 
-    /** how many change notifications [store] sends while [action] runs - several quick ones may be merged into one */
-    private fun countNotifications(store: PassStore, action: () -> Unit): Int = runBlocking {
-        var count = 0
-        val collector = launch(start = CoroutineStart.UNDISPATCHED) { store.changes.collect { count++ } }
-        action()
-        yield()
-        collector.cancel()
-        count
-    }
-
     @Test
     fun savingAPassNotifiesListeners() {
         val store = newStore()
 
-        assertThat(countNotifications(store) { store.save(pass("p1", "Concert")) }).isEqualTo(1)
+        assertThat(countChanges(store) { store.save(pass("p1", "Concert")) }).isEqualTo(1)
     }
 
     @Test
@@ -53,7 +38,7 @@ class TheFileSystemPassStore {
         val saved = pass("p1", "Concert")
         store.save(saved)
 
-        assertThat(countNotifications(store) { store.archive.setState(saved, ArchiveState.ARCHIVED) }).isEqualTo(1)
+        assertThat(countChanges(store) { store.archive.setState(saved, ArchiveState.ARCHIVED) }).isEqualTo(1)
     }
 
     @Test
@@ -61,7 +46,7 @@ class TheFileSystemPassStore {
         val store = newStore()
         store.save(pass("p1", "Concert"))
 
-        assertThat(countNotifications(store) { store.delete("p1") }).isEqualTo(1)
+        assertThat(countChanges(store) { store.delete("p1") }).isEqualTo(1)
     }
 
     @Test
@@ -69,7 +54,7 @@ class TheFileSystemPassStore {
         newStore().save(pass("p1", "Concert").apply { visualType = PassVisualType.CREDENTIAL })
         val store = newStore()
 
-        val notifications = countNotifications(store) {
+        val notifications = countChanges(store) {
             assertThat(store.getPass("p1")!!.visualType).isEqualTo(PassVisualType.DEFAULT)
         }
 

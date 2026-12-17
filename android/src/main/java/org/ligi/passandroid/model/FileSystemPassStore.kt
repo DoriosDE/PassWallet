@@ -19,7 +19,7 @@ import java.io.File
  * @param readPkpass reads a pass directory that only holds an extracted pkpass (no main.json yet) - see PkpassReader
  */
 class FileSystemPassStore(
-        settings: Settings,
+        private val settings: Settings,
         private val moshi: Moshi,
         private val readPkpass: (passDirectory: File) -> Pass?,
 ) : PassStore {
@@ -39,6 +39,15 @@ class FileSystemPassStore(
     override val archive: PassArchive by lazy {
         val archiveStateFile = File(settings.getStateDir(), ARCHIVE_STATE_FILE)
         FileBackedPassArchive(archiveStateFile, this, moshi, ::notifyChange)
+    }
+
+    override val groups: PassGroups by lazy {
+        PassGroups(this, settings) { passes ->
+            if (passes.isNotEmpty()) {
+                passes.forEach(::write)
+                notifyChange()
+            }
+        }
     }
 
     override fun save(pass: Pass) {
@@ -137,8 +146,8 @@ class FileSystemPassStore(
         val result = directoryOf(id).deleteRecursively()
         if (result) {
             passMap.remove(id)
+            // also announces the change
             archive.removePass(id)
-            notifyChange()
         }
         return result
     }

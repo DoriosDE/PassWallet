@@ -3,7 +3,7 @@ package org.ligi.passandroid.unittest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import org.ligi.passandroid.model.PassGrouping
-import org.ligi.passandroid.model.PassGroups
+import org.ligi.passandroid.model.PassGroupRules
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.model.pass.PassType
 import org.threeten.bp.ZonedDateTime
@@ -32,7 +32,7 @@ class ThePassAutoGrouping {
         val existing = ticket("existing")
         val imported = ticket("imported", date = concertDay.plusMinutes(30))
 
-        val changed = PassGroups.autoGroup(listOf(imported), listOf(existing))
+        val changed = PassGroupRules.autoGroup(listOf(imported), listOf(existing))
 
         assertThat(changed).containsOnly(imported, existing).hasSize(2)
         assertThat(imported.grouping).isInstanceOf(PassGrouping.InGroup::class.java).isEqualTo(existing.grouping)
@@ -43,7 +43,7 @@ class ThePassAutoGrouping {
         val grouped = ticket("grouped", grouping = PassGrouping.InGroup("stack"))
         val imported = ticket("imported")
 
-        assertThat(PassGroups.autoGroup(listOf(imported), listOf(ticket("other", description = "Other"), grouped)))
+        assertThat(PassGroupRules.autoGroup(listOf(imported), listOf(ticket("other", description = "Other"), grouped)))
             .containsExactly(imported)
         assertThat(imported.grouping).isEqualTo(PassGrouping.InGroup("stack"))
     }
@@ -60,7 +60,7 @@ class ThePassAutoGrouping {
             ticket("e", issuer = null),
             ticket("f", description = " "),
         ).forEach { candidate ->
-            assertThat(PassGroups.autoGroup(listOf(candidate), listOf(existing))).describedAs(candidate.id).isEmpty()
+            assertThat(PassGroupRules.autoGroup(listOf(candidate), listOf(existing))).describedAs(candidate.id).isEmpty()
         }
     }
 
@@ -69,10 +69,10 @@ class ThePassAutoGrouping {
         val ungroupedByUser = ticket("existing", grouping = PassGrouping.UngroupedByUser)
         val imported = ticket("imported")
 
-        assertThat(PassGroups.autoGroup(listOf(imported), listOf(ungroupedByUser))).isEmpty()
+        assertThat(PassGroupRules.autoGroup(listOf(imported), listOf(ungroupedByUser))).isEmpty()
 
         val importedAgain = ticket("again", grouping = PassGrouping.UngroupedByUser)
-        assertThat(PassGroups.autoGroup(listOf(importedAgain), listOf(ticket("x")))).isEmpty()
+        assertThat(PassGroupRules.autoGroup(listOf(importedAgain), listOf(ticket("x")))).isEmpty()
     }
 
     @Test
@@ -80,7 +80,7 @@ class ThePassAutoGrouping {
         val first = ticket("1")
         val second = ticket("2")
 
-        PassGroups.autoGroup(listOf(first, second), emptyList())
+        PassGroupRules.autoGroup(listOf(first, second), emptyList())
 
         assertThat(first.grouping).isInstanceOf(PassGrouping.InGroup::class.java).isEqualTo(second.grouping)
     }

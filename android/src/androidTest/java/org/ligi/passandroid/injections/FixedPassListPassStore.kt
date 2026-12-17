@@ -4,12 +4,17 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import org.ligi.passandroid.model.PassArchive
+import org.ligi.passandroid.model.PassGroups
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.PassStoreChange
+import org.ligi.passandroid.model.Settings
 import org.ligi.passandroid.model.pass.Pass
 import java.io.File
 
-class FixedPassListPassStore(private var passes: List<Pass>) : PassStore {
+class FixedPassListPassStore(private var passes: List<Pass>, settings: Settings) : PassStore {
+
+    // saving has no effect in this impl
+    override val groups = PassGroups(this, settings) {}
 
     override lateinit var archive: PassArchive
 

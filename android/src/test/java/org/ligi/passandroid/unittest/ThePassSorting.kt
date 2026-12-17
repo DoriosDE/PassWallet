@@ -1,20 +1,12 @@
 package org.ligi.passandroid.unittest
 
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Test
-import org.ligi.passandroid.model.ArchiveState
-import org.ligi.passandroid.model.PassArchive
-import org.ligi.passandroid.model.PassStore
-import org.ligi.passandroid.model.PassStoreProjection
-import org.ligi.passandroid.model.PassStoreChange
 import org.ligi.passandroid.model.PassSortOrder
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.model.pass.PassType
 import org.threeten.bp.ZonedDateTime
-import java.io.File
 import java.util.*
 
 class ThePassSorting {
@@ -81,34 +73,5 @@ class ThePassSorting {
     fun fallsBackToNewestFirstForUnknownStoredValues() {
         assertThat(PassSortOrder.fromPreferenceValue(42)).isEqualTo(PassSortOrder.DATE_DESC)
         assertThat(PassSortOrder.fromPreferenceValue(null)).isEqualTo(PassSortOrder.DATE_DESC)
-    }
-
-    @Test
-    fun testProjectionRefreshCanApplyChangedSortOrder() {
-        val passStore = ProjectionTestPassStore(passList.associateBy { it.id })
-        val projection = PassStoreProjection(passStore, ArchiveState.ACTIVE, PassSortOrder.DATE_ASC)
-
-        assertThat(projection.passList).containsExactly(pass1, pass3, pass2, pass5, pass4)
-
-        projection.refresh(PassSortOrder.DATE_DESC)
-
-        assertThat(projection.passList).containsExactly(pass4, pass5, pass2, pass3, pass1)
-    }
-
-    private class ProjectionTestPassStore(private val passesById: Map<String, Pass>) : PassStore {
-        override val changes: SharedFlow<PassStoreChange> = MutableSharedFlow()
-        override val archive = PassArchive(
-            passesById.keys.associateWith { ArchiveState.ACTIVE.storedValue }.toMutableMap(),
-            this,
-        )
-
-        override fun save(pass: Pass) = Unit
-        override fun getPass(id: String): Pass? = passesById[id]
-        override fun reload(id: String): Pass? = passesById[id]
-        override fun reloadAll() = Unit
-        override fun delete(id: String): Boolean = false
-        override val directory: File = File("")
-        override fun directoryOf(id: String): File = File(id)
-        override fun syncArchiveWithStorage() = Unit
     }
 }

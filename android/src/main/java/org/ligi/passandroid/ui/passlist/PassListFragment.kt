@@ -16,23 +16,17 @@ import org.koin.android.ext.android.inject
 import org.ligi.passandroid.databinding.PassRecyclerBinding
 import org.ligi.passandroid.model.ArchiveState
 import org.ligi.passandroid.model.PassStore
-import org.ligi.passandroid.model.PassStoreProjection
-import org.ligi.passandroid.model.Settings
 
 class PassListFragment : Fragment() {
 
-    private lateinit var passStoreProjection: PassStoreProjection
     private lateinit var adapter: PassAdapter
 
     val passStore: PassStore by inject()
-    val settings: Settings by inject()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val inflate = PassRecyclerBinding.inflate(layoutInflater, container, false)
 
-        passStoreProjection = PassStoreProjection(passStore, ArchiveState.valueOf(arguments?.getString(BUNDLE_KEY_STATE)!!), settings.getSortOrder())
-        adapter = PassAdapter(activity as AppCompatActivity, passStore, passStoreProjection)
-        adapter.refresh(settings.isGroupingEnabled())
+        adapter = PassAdapter(activity as AppCompatActivity, passStore, ArchiveState.valueOf(arguments?.getString(BUNDLE_KEY_STATE)!!))
 
         inflate.passRecyclerview.adapter = adapter
         inflate.passRecyclerview.layoutManager = LinearLayoutManager(activity)
@@ -58,8 +52,7 @@ class PassListFragment : Fragment() {
     }
 
     private fun refreshPassList() {
-        passStoreProjection.refresh(settings.getSortOrder())
-        adapter.refresh(settings.isGroupingEnabled())
+        adapter.refresh()
     }
 
     companion object {

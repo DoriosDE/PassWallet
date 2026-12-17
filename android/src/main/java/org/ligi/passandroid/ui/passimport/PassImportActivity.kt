@@ -19,11 +19,9 @@ import org.ligi.passandroid.model.ArchiveState
 import org.ligi.passandroid.R
 import org.ligi.passandroid.backup.BackupArchive
 import org.ligi.passandroid.databinding.ActivityImportBinding
-import org.ligi.passandroid.importer.autoGroupImportedPasses
 import org.ligi.passandroid.importer.BackgroundImport
 import org.ligi.passandroid.importer.ImportInput
 import org.ligi.passandroid.model.PassStore
-import org.ligi.passandroid.model.Settings
 import org.ligi.passandroid.ui.passlist.PassListActivity
 import org.ligi.passandroid.ui.passview.PassViewActivity
 import org.ligi.passandroid.ui.passview.SinglePassActivity
@@ -33,7 +31,6 @@ class PassImportActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityImportBinding
     val passStore: PassStore by inject()
-    val settings: Settings by inject()
 
     private fun importUri(): Uri? {
         intent.data?.let { return it }
@@ -51,11 +48,11 @@ class PassImportActivity : AppCompatActivity() {
         getParcelableExtra(Intent.EXTRA_STREAM)
     }
 
-    /** imported passes become active and are stacked with matching passes - returns how many were grouped */
+    /** imported passes become active and join pass groups of matching passes - returns how many were grouped */
     private fun takeOverImportedPasses(passIds: List<String>): Int {
         if (passIds.isEmpty()) return 0
         passStore.archive.setState(passIds.mapNotNull { passStore.getPass(it) }, ArchiveState.ACTIVE)
-        return autoGroupImportedPasses(passStore, settings, passIds)
+        return passStore.groups.autoGroup(passIds)
     }
 
     private fun onImported(outcome: BackgroundImport.Outcome) {

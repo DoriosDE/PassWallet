@@ -75,7 +75,7 @@ class Pass(val id: String) {
 
     var passIdent: String? = null
 
-    /** the stack of passes this pass belongs to in the pass list */
+    /** the membership of this pass in a pass group - see [org.ligi.passandroid.model.PassGroups] */
     var grouping: PassGrouping = PassGrouping.None
 
     /** text shown next to / instead of the logo (pkpass "logoText") */

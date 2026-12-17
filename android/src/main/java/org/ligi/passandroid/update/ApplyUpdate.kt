@@ -1,6 +1,5 @@
 package org.ligi.passandroid.update
 
-import org.ligi.passandroid.model.PassGroups
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
 
@@ -15,8 +14,6 @@ fun PassStore.applyUpdate(previous: Pass, updatedPassId: String): Pass? {
         delete(previous.id)
     }
     val updated = reload(updatedPassId) ?: return null
-    if (PassGroups.keepGroupingAfterUpdate(previousGrouping, updated)) {
-        save(updated)
-    }
+    groups.keepMembershipAfterUpdate(previousGrouping, updated)
     return updated
 }
