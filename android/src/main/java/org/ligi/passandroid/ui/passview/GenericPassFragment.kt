@@ -5,7 +5,6 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.cardview.widget.CardView
 import androidx.core.graphics.ColorUtils
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.PassBitmapDefinitions
@@ -72,7 +71,7 @@ class GenericPassFragment : PassPageFragment() {
     }
 
     private fun applyGenericPassColors(root: View, backgroundColor: Int, foregroundColor: Int) {
-        root.findViewById<CardView>(R.id.pass_card).setCardBackgroundColor(backgroundColor)
+        showPassCard(root, backgroundColor)
         root.findViewById<TextView>(R.id.moreTextView).setTextColor(foregroundColor)
         root.findViewById<TextView>(R.id.back_fields).setTextColor(foregroundColor)
         root.findViewById<TextView>(R.id.barcode_alt_text).setTextColor(foregroundColor)

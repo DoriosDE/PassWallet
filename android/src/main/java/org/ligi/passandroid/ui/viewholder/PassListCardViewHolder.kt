@@ -11,6 +11,7 @@ import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.ui.rendering.PassListAppearance
 import org.ligi.passandroid.ui.getBitmap
+import org.ligi.passandroid.ui.views.PassCardView
 
 /**
  * Binds a pass to the compact wallet card of the pass list (pass_list_item.xml):
@@ -26,6 +27,7 @@ class PassListCardViewHolder(val card: MaterialCardView) : RecyclerView.ViewHold
         val appearance = PassListAppearance(pass)
 
         card.setCardBackgroundColor(appearance.backgroundColor)
+        (card as? PassCardView)?.passType = pass.type
 
         val logoBitmap = pass.getBitmap(passStore, PassBitmapDefinitions.BITMAP_LOGO)
         logo.setImageBitmap(logoBitmap)

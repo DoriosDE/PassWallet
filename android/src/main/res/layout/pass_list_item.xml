@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A pass in the list: a compact wallet card - logo on the left, most important header field on the right. -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<org.ligi.passandroid.ui.views.PassCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/pass_card"
@@ -75,4 +75,4 @@
                 tools:text="CLASSIC" />
         </LinearLayout>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</org.ligi.passandroid.ui.views.PassCardView>

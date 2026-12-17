@@ -29,6 +29,7 @@ import org.ligi.passandroid.ui.BarcodePanel
 import org.ligi.passandroid.ui.showBitmapOrHide
 import org.ligi.passandroid.ui.EXTRA_PASS_ID
 import org.ligi.passandroid.ui.getBitmap
+import org.ligi.passandroid.ui.views.PassCardView
 
 /**
  * One page of the pass view, showing the pass whose id is in the arguments ([EXTRA_PASS_ID]).
@@ -54,6 +55,14 @@ abstract class PassPageFragment : Fragment() {
 
         val passExtrasContainer = view.findViewById<LinearLayout>(R.id.passExtrasContainer)
         passExtrasContainer.addView(layoutInflater.inflate(extrasLayout(), passExtrasContainer, false))
+    }
+
+    /** colors the pass card in [backgroundColor] and gives it the outline of the pass category */
+    protected fun showPassCard(root: View, backgroundColor: Int) {
+        root.findViewById<PassCardView>(R.id.pass_card).apply {
+            setCardBackgroundColor(backgroundColor)
+            passType = pass.type
+        }
     }
 
     /**

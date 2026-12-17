@@ -9,7 +9,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.RelativeLayout
 import android.widget.LinearLayout
-import androidx.cardview.widget.CardView
 import androidx.core.graphics.ColorUtils
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.pass.BoardingTransitType
@@ -254,7 +253,7 @@ class PkpassFragment : PassPageFragment() {
     private fun applyPkPassColors(root: View, backgroundColor: Int, foregroundColor: Int, isCredential: Boolean) {
         val cardBackground = if (isCredential) Color.WHITE else backgroundColor
         val textColor = if (isCredential) CREDENTIAL_PURPLE else foregroundColor
-        root.findViewById<CardView>(R.id.pass_card).setCardBackgroundColor(cardBackground)
+        showPassCard(root, cardBackground)
         root.findViewById<TextView>(R.id.moreTextView).setTextColor(textColor)
         root.findViewById<TextView>(R.id.back_fields).setTextColor(textColor)
         root.findViewById<TextView>(R.id.barcode_alt_text).setTextColor(textColor)

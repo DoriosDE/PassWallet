@@ -17,6 +17,7 @@ import org.ligi.passandroid.model.pass.PassType
 import org.ligi.passandroid.ui.rendering.BoardingTransitIcon
 import org.ligi.passandroid.ui.rendering.PassRenderers
 import org.ligi.passandroid.ui.views.CategoryIndicatorViewWithIcon
+import org.ligi.passandroid.ui.views.PassCardView
 import org.threeten.bp.ZonedDateTime
 import org.ligi.passandroid.ui.getBitmap
 
@@ -52,6 +53,7 @@ abstract class PassViewHolder(val view: CardView) : RecyclerView.ViewHolder(view
         val foregroundColor = if (ColorUtils.calculateLuminance(pass.accentColor) > 0.55) Color.BLACK else Color.WHITE
         val secondaryColor = ColorUtils.setAlphaComponent(foregroundColor, 210)
         view.setCardBackgroundColor(pass.accentColor)
+        (view as? PassCardView)?.passType = pass.type
         view.findViewById<TextView>(R.id.passTitle).setTextColor(foregroundColor)
         view.findViewById<TextView>(R.id.date).setTextColor(secondaryColor)
     }
