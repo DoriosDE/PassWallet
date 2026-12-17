@@ -8,7 +8,7 @@ private val passAdapter by lazy { PassWalletMoshi.create().adapter(Pass::class.j
 
 /**
  * Stores a copy of [pass] as a new active pass with its own id, with all its pictures and files, and returns it.
- * The copy is independent of the original: it is in no group, and it gets no updates from the provider
+ * The copy joins the group of the original, if it is in one. It gets no updates from the provider
  * (an update would overwrite the changes made to the copy). [copyDescription] makes the copy's title from
  * the original's.
  */
@@ -19,7 +19,7 @@ fun PassStore.duplicate(pass: Pass, copyDescription: (String) -> String): Pass {
     val json = (passAdapter.toJsonValue(pass) as Map<String, Any?>) + ("id" to copyId)
     val copy = checkNotNull(passAdapter.fromJsonValue(json)).apply {
         description = copyDescription(pass.description.orEmpty())
-        grouping = PassGrouping.None
+        grouping = pass.grouping.group ?: PassGrouping.None
         authToken = null
         webServiceURL = null
     }

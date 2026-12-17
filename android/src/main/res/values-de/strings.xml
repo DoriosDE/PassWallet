@@ -222,4 +222,8 @@
     <string name="menu_duplicate">Duplizieren</string>
     <string name="pass_copy">Kopie</string>
     <string name="pass_copy_title">%1$s (Kopie)</string>
+    <string name="pass_copy_group_title">Mit Original gruppieren?</string>
+    <string name="pass_copy_group_message">Sollen Original und Kopie in der Liste zusammen gestapelt werden?</string>
+    <string name="pass_copy_group_confirm">Gruppieren</string>
+    <string name="pass_copy_group_decline">Nicht gruppieren</string>
 </resources>

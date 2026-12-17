@@ -56,12 +56,26 @@ class ThePassDuplication {
     }
 
     @Test
-    fun copyIsActiveUngroupedAndGetsNoUpdates() {
+    fun copyIsActiveAndGetsNoUpdates() {
         val (store, copy) = duplicateOriginal()
 
         assertThat(store.archive.stateOf(copy)).isEqualTo(ArchiveState.ACTIVE)
-        assertThat(copy.grouping).isEqualTo(PassGrouping.None)
         assertThat(PassUpdater.canUpdate(copy)).isFalse()
+    }
+
+    @Test
+    fun copyJoinsTheGroupOfTheOriginal() {
+        val (_, copy) = duplicateOriginal()
+
+        assertThat(copy.grouping).isEqualTo(original.grouping)
+    }
+
+    @Test
+    fun copyOfAnUngroupedPassIsInNoGroup() {
+        original.grouping = PassGrouping.UngroupedByUser
+        val (_, copy) = duplicateOriginal()
+
+        assertThat(copy.grouping).isEqualTo(PassGrouping.None)
     }
 
     @Test

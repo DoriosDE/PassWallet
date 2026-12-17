@@ -214,4 +214,8 @@
     <string name="menu_duplicate">Duplicar</string>
     <string name="pass_copy">Copia</string>
     <string name="pass_copy_title">%1$s (copia)</string>
+    <string name="pass_copy_group_title">¿Agrupar con el original?</string>
+    <string name="pass_copy_group_message">¿Apilar el original y la copia juntos en la lista?</string>
+    <string name="pass_copy_group_confirm">Agrupar</string>
+    <string name="pass_copy_group_decline">No agrupar</string>
 </resources>

@@ -226,4 +226,8 @@
     <string name="menu_duplicate">Duplicate</string>
     <string name="pass_copy">Copy</string>
     <string name="pass_copy_title">%1$s (copy)</string>
+    <string name="pass_copy_group_title">Group with original?</string>
+    <string name="pass_copy_group_message">Should the original and the copy be stacked together in the list?</string>
+    <string name="pass_copy_group_confirm">Group</string>
+    <string name="pass_copy_group_decline">Don\'t group</string>
 </resources>
