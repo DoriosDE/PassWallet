@@ -5,7 +5,11 @@
     <dimen name="move_topic_row_height">52dp</dimen>
     <dimen name="pass_card_spacing">12dp</dimen>
     <dimen name="pass_card_height">76dp</dimen>
-    <dimen name="pass_card_corner_radius">12dp</dimen>
+    <dimen name="pass_card_corner_radius">8dp</dimen>
+    <!-- the big card of the pass view and the editor -->
+    <dimen name="pass_card_large_corner_radius">12dp</dimen>
+    <!-- the category picture (cat_*.png) - in proportion to the corners of the real card -->
+    <dimen name="category_picture_corner_radius">3dp</dimen>
     <dimen name="pass_card_logo_height">40dp</dimen>
     <dimen name="pass_card_logo_max_width">170dp</dimen>
     <dimen name="pass_card_header_max_width">150dp</dimen>

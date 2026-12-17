@@ -12,7 +12,7 @@
         android:layout_marginTop="14dp"
         android:layout_marginEnd="16dp"
         app:cardBackgroundColor="@color/card_view_background"
-        app:cardCornerRadius="18dp"
+        app:cardCornerRadius="@dimen/pass_card_large_corner_radius"
         app:cardElevation="0dp"
         app:strokeColor="@color/outline_variant"
         app:strokeWidth="1dp">
