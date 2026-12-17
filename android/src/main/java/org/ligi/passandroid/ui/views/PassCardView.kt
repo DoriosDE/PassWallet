@@ -14,6 +14,7 @@ import com.google.android.material.shape.EdgeTreatment
 import com.google.android.material.shape.ShapeAppearancePathProvider
 import com.google.android.material.shape.ShapePath
 import com.google.android.material.shape.TriangleEdgeTreatment
+import kotlin.math.asin
 import org.ligi.passandroid.model.pass.PassType
 
 /**
@@ -79,10 +80,10 @@ class PassCardView @JvmOverloads constructor(
                 val fromTop = dp(BOARDING_NOTCH_CENTER_FROM_TOP_DP) - radius
                 val width = dp(BOARDING_NOTCH_WIDTH_DP)
                 val depth = dp(BOARDING_NOTCH_DEPTH_DP)
-                builder.setRightEdge(BowlNotchEdge(width, depth) { fromTop })
-                builder.setLeftEdge(BowlNotchEdge(width, depth) { length -> length - fromTop })
+                builder.setRightEdge(ArcNotchEdge(width, depth) { fromTop })
+                builder.setLeftEdge(ArcNotchEdge(width, depth) { length -> length - fromTop })
             }
-            PassType.EVENT -> builder.setTopEdge(BowlNotchEdge(dp(EVENT_NOTCH_WIDTH_DP), dp(EVENT_NOTCH_DEPTH_DP)) { length -> length / 2 })
+            PassType.EVENT -> builder.setTopEdge(ArcNotchEdge(dp(EVENT_NOTCH_WIDTH_DP), dp(EVENT_NOTCH_DEPTH_DP)) { length -> length / 2 })
             PassType.COUPON -> builder.setTopEdge(TriangleEdgeTreatment(dp(COUPON_NOTCH_DEPTH_DP), true))
             else -> Unit
         }
@@ -157,10 +158,10 @@ class PassCardView @JvmOverloads constructor(
     private fun dp(value: Float) = value * density
 
     /**
-     * A bowl [width] wide and [depth] deep cut into the edge, its middle [centerAt] (edge length ->) from the start of
-     * the edge. Its sides run out smoothly into the edge, like the notch of a ticket.
+     * A flat round notch [width] wide and [depth] deep cut into the edge, its middle [centerAt] (edge length ->) from the
+     * start of the edge: an arc of a circle that meets the edge with a crisp corner, like the notch of a ticket.
      */
-    private class BowlNotchEdge(
+    private class ArcNotchEdge(
         private val width: Float,
         private val depth: Float,
         private val centerAt: (Float) -> Float,
@@ -169,19 +170,18 @@ class PassCardView @JvmOverloads constructor(
             val halfWidth = width / 2 * interpolation
             val notchDepth = depth * interpolation
             // while the card is still (too) small, e.g. before it is laid out, the edge stays straight
-            if (halfWidth <= 0f || length <= 2 * halfWidth) {
+            if (halfWidth <= 0f || notchDepth <= 0f || length <= 2 * halfWidth) {
                 shapePath.lineTo(length, 0f)
                 return
             }
             val middle = centerAt(length).coerceIn(halfWidth, length - halfWidth)
-            val start = middle - halfWidth
-            val end = middle + halfWidth
-            // positive y points into the card; level tangents at the rim and at the bottom give the soft bowl
-            val rimPull = halfWidth * BOWL_RIM_PULL
-            val bottomPull = halfWidth * BOWL_BOTTOM_PULL
-            shapePath.lineTo(start, 0f)
-            shapePath.cubicToPoint(start + rimPull, 0f, middle - bottomPull, notchDepth, middle, notchDepth)
-            shapePath.cubicToPoint(middle + bottomPull, notchDepth, end - rimPull, 0f, end, 0f)
+            // the circle through both ends of the notch and its deepest point - its center lies outside the card
+            val radius = (halfWidth * halfWidth + notchDepth * notchDepth) / (2 * notchDepth)
+            val centerY = notchDepth - radius
+            // positive y (90 degrees) points into the card; the arc runs from the start of the notch to its end
+            val rimAngle = Math.toDegrees(asin(-centerY / radius).toDouble()).toFloat()
+            shapePath.lineTo(middle - halfWidth, 0f)
+            shapePath.addArc(middle - radius, centerY - radius, middle + radius, centerY + radius, 180f - rimAngle, -(180f - 2 * rimAngle))
             shapePath.lineTo(length, 0f)
         }
     }
@@ -202,11 +202,5 @@ class PassCardView @JvmOverloads constructor(
         const val STORE_CARD_SLOT_TAB_RADIUS_DP = 7f
         const val VOUCHER_HOLE_RADIUS_DP = 13f
         const val VOUCHER_HOLE_CENTER_FROM_TOP_DP = 26f
-
-        /** how far the curve of a notch runs level along the rim - small: a tight shoulder */
-        const val BOWL_RIM_PULL = 0.3f
-
-        /** how far the curve of a notch runs level along its bottom - large: a broad round bottom */
-        const val BOWL_BOTTOM_PULL = 0.75f
     }
 }
