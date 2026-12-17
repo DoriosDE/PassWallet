@@ -1,5 +1,6 @@
 package org.ligi.passandroid.ui.passview
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -15,7 +16,6 @@ import org.ligi.kaxt.disableRotation
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.PassGroupFilter
 import org.ligi.passandroid.model.PassStoreProjection
-import org.ligi.passandroid.model.PassSortOrder
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.update.PassUpdater
 import org.ligi.passandroid.ui.applyMaterialInsets
@@ -48,14 +48,7 @@ class PassViewActivity : SinglePassActivity() {
             content = findViewById(R.id.pager),
         )
 
-        val state = passStore.archive.stateOf(currentPass)
-        // grouped passes: swiping only switches between the passes of the same group
-        val groupFilter = if (settings.isGroupingEnabled()) {
-            PassGroupFilter.forPass(currentPass, passStore.archive.passesIn(state))
-        } else {
-            PassGroupFilter.All
-        }
-        pagerAdapter = CollectionPagerAdapter(this, PassStoreProjection(passStore, state, settings.getSortOrder(), groupFilter))
+        pagerAdapter = CollectionPagerAdapter(this, projectionFor(currentPass))
         viewPager = findViewById(R.id.pager)
         viewPager.adapter = pagerAdapter
         val initialPosition = pagerAdapter.getPos(currentPass)
@@ -66,16 +59,51 @@ class PassViewActivity : SinglePassActivity() {
         viewPager.currentItem = initialPosition
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(pos: Int) {
-                currentPass = pagerAdapter.getPass(pos)
+                currentPass = pagerAdapter.getPassOrNull(pos) ?: return
                 updateGroupPositionSubtitle()
             }
         })
     }
 
+    /**
+     * The passes to swipe through while looking at [pass]: those of its list (active or archive) and,
+     * with grouping, only those of its group - or only the ungrouped ones.
+     */
+    private fun projectionFor(pass: Pass): PassStoreProjection {
+        val state = passStore.archive.stateOf(pass)
+        val groupFilter = if (settings.isGroupingEnabled()) {
+            PassGroupFilter.forPass(pass, passStore.archive.passesIn(state))
+        } else {
+            PassGroupFilter.All
+        }
+        return PassStoreProjection(passStore, state, settings.getSortOrder(), groupFilter)
+    }
+
+    /**
+     * Reads the passes again, e.g. after coming back from editing or duplicating: the current pass may have been
+     * grouped or ungrouped meanwhile, so the passes to swipe through are worked out anew. Closes the view
+     * when the current pass is gone.
+     */
     override fun refresh() {
         super.refresh()
+        if (!::pagerAdapter.isInitialized) return
 
-        pagerAdapter.refresh(settings.getSortOrder())
+        val pass = passStore.getPass(currentPass.id)
+        if (pass == null) {
+            finish()
+            return
+        }
+        currentPass = pass
+        pagerAdapter.show(projectionFor(pass))
+
+        val position = pagerAdapter.getPos(pass)
+        if (position < 0) {
+            finish()
+            return
+        }
+        if (viewPager.currentItem != position) {
+            viewPager.setCurrentItem(position, false)
+        }
         updateGroupPositionSubtitle()
     }
 
@@ -102,18 +130,23 @@ class PassViewActivity : SinglePassActivity() {
         val isGroup: Boolean
             get() = passStoreProjection.groupFilter is PassGroupFilter.OnlyGroup && itemCount > 1
 
-        override fun createFragment(i: Int): Fragment = PassPageFragment.forPass(getPass(i))
+        override fun createFragment(i: Int): Fragment = PassPageFragment.forPass(passStoreProjection.passList[i])
 
-        fun getPass(i: Int): Pass {
-            return passStoreProjection.passList[i]
-        }
+        // pages are identified by their pass, so they stay right when passes are added, removed or reordered
+        override fun getItemId(position: Int): Long = itemIdOf(passStoreProjection.passList[position])
 
-        fun getPos(pass: Pass): Int {
-            return passStoreProjection.passList.indexOf(pass)
-        }
+        override fun containsItem(itemId: Long): Boolean = passStoreProjection.passList.any { itemIdOf(it) == itemId }
 
-        fun refresh(sortOrder: PassSortOrder) {
-            passStoreProjection.refresh(sortOrder)
+        private fun itemIdOf(pass: Pass): Long = pass.id.hashCode().toLong()
+
+        fun getPassOrNull(i: Int): Pass? = passStoreProjection.passList.getOrNull(i)
+
+        fun getPos(pass: Pass): Int = passStoreProjection.passList.indexOfFirst { it.id == pass.id }
+
+        @SuppressLint("NotifyDataSetChanged") // any pass of the list may have changed
+        fun show(projection: PassStoreProjection) {
+            passStoreProjection = projection
+            notifyDataSetChanged()
         }
     }
 
