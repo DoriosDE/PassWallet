@@ -11,10 +11,11 @@ import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.printing.printPass
 import org.ligi.passandroid.share.sharePass
 import org.ligi.passandroid.ui.edit.PassEditActivity
+import org.ligi.passandroid.ui.edit.duplicatePassAndEdit
 import org.ligi.passandroid.ui.passlist.confirmAndDeletePasses
 import org.ligi.passandroid.ui.EXTRA_PASS_ID
 
-/** the actions of the pass menu (archive, restore, delete, share, edit, print) for [pass] */
+/** the actions of the pass menu (archive, restore, delete, share, edit, duplicate, print) for [pass] */
 class PassMenuActions(private val activity: AppCompatActivity, private val passStore: PassStore, private val pass: Pass) {
 
     fun process(item: MenuItem): Boolean {
@@ -49,6 +50,11 @@ class PassMenuActions(private val activity: AppCompatActivity, private val passS
                     Intent(activity, PassEditActivity::class.java)
                         .putExtra(EXTRA_PASS_ID, pass.id)
                 )
+                return true
+            }
+
+            R.id.menu_duplicate -> {
+                activity.duplicatePassAndEdit(passStore, pass)
                 return true
             }
 

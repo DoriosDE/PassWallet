@@ -20,6 +20,12 @@
             custom:showAsAction="ifRoom" />
 
     <item
+            android:id="@+id/menu_duplicate"
+            android:title="@string/menu_duplicate"
+            android:icon="@drawable/ic_pass_duplicate_24"
+            custom:showAsAction="never" />
+
+    <item
             android:id="@+id/menu_print"
             android:title="@string/menu_print"
             android:icon="@drawable/ic_pass_print_24"

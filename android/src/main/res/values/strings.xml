@@ -223,4 +223,7 @@
         <item quantity="one">Pass added to a matching group</item>
         <item quantity="other">%d passes added to matching groups</item>
     </plurals>
+    <string name="menu_duplicate">Duplicate</string>
+    <string name="pass_copy">Copy</string>
+    <string name="pass_copy_title">%1$s (copy)</string>
 </resources>

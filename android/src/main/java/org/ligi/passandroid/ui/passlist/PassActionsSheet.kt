@@ -21,6 +21,7 @@ import org.ligi.passandroid.model.PassGroups
 import org.ligi.passandroid.model.PassListEntry
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
+import org.ligi.passandroid.ui.edit.duplicatePassAndEdit
 import org.ligi.passandroid.ui.rendering.PassRenderers
 
 /**
@@ -57,6 +58,13 @@ internal class PassActionsSheet(
             container.addView(createRow(R.drawable.ic_archive_24, R.color.accent, context.getString(R.string.menu_archive)) {
                 archiveWithUndoSnackbar(passStore.archive, passes, context)
                 dialog.dismiss()
+            })
+        }
+
+        if (!isGroup) {
+            container.addView(createRow(R.drawable.ic_pass_duplicate_24, R.color.accent, context.getString(R.string.menu_duplicate)) {
+                dialog.dismiss()
+                context.duplicatePassAndEdit(passStore, pass)
             })
         }
 

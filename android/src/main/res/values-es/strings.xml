@@ -211,4 +211,7 @@
         <item quantity="one">Pase añadido a un grupo coincidente</item>
         <item quantity="other">%d pases añadidos a grupos coincidentes</item>
     </plurals>
+    <string name="menu_duplicate">Duplicar</string>
+    <string name="pass_copy">Copia</string>
+    <string name="pass_copy_title">%1$s (copia)</string>
 </resources>

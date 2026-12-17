@@ -219,4 +219,7 @@
         <item quantity="one">Pass zu passender Gruppe hinzugefügt</item>
         <item quantity="other">%d Pässe zu passenden Gruppen hinzugefügt</item>
     </plurals>
+    <string name="menu_duplicate">Duplizieren</string>
+    <string name="pass_copy">Kopie</string>
+    <string name="pass_copy_title">%1$s (Kopie)</string>
 </resources>
