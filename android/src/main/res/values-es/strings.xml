@@ -20,6 +20,11 @@
     <string name="less">MENOS</string>
     <string name="pass_details">DETALLES</string>
     <string name="boarding_transit_icon">Tipo de transporte</string>
+    <string name="transit_air">Avión</string>
+    <string name="transit_train">Tren</string>
+    <string name="transit_bus">Autobús</string>
+    <string name="transit_boat">Barco</string>
+    <string name="transit_generic">General</string>
     <string name="fab_choice_create_pass">Crear pase</string>
     <string name="new_pass_default_title">Nuevo pase</string>
     <string name="empty_text_title">Tus pases aparecerán aquí</string>

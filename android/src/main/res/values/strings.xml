@@ -21,6 +21,11 @@
     <string name="less">LESS</string>
     <string name="pass_details">DETAILS</string>
     <string name="boarding_transit_icon">Transit type</string>
+    <string name="transit_air">Flight</string>
+    <string name="transit_train">Train</string>
+    <string name="transit_bus">Bus</string>
+    <string name="transit_boat">Boat</string>
+    <string name="transit_generic">Generic</string>
     <string name="fab_choice_create_pass">Create pass</string>
     <string name="new_pass_default_title">Custom Pass</string>
     <string name="empty_text_title">Your travel passes live here</string>

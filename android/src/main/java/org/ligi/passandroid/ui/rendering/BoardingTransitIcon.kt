@@ -14,4 +14,14 @@ object BoardingTransitIcon {
             BoardingTransitType.GENERIC -> R.drawable.ic_transit_generic_24
         }
     }
+
+    fun labelFor(transitType: BoardingTransitType): Int {
+        return when (transitType) {
+            BoardingTransitType.AIR -> R.string.transit_air
+            BoardingTransitType.BOAT -> R.string.transit_boat
+            BoardingTransitType.BUS -> R.string.transit_bus
+            BoardingTransitType.TRAIN -> R.string.transit_train
+            BoardingTransitType.GENERIC -> R.string.transit_generic
+        }
+    }
 }

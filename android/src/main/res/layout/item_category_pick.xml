@@ -18,38 +18,57 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="88dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="14dp">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-        <org.ligi.passandroid.ui.views.CategoryIndicatorViewWithIcon
-            android:id="@+id/categoryView"
-            android:layout_width="48dp"
-            android:layout_height="74dp"
-            android:layout_marginEnd="16dp"
-            tools:ignore="ContentDescription"
-            tools:background="#3D73E9" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="88dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="14dp">
 
-        <TextView
-            android:id="@+id/navCategoryLabel"
-            android:layout_width="0dp"
+            <org.ligi.passandroid.ui.views.CategoryIndicatorViewWithIcon
+                android:id="@+id/categoryView"
+                android:layout_width="48dp"
+                android:layout_height="74dp"
+                android:layout_marginEnd="16dp"
+                tools:ignore="ContentDescription"
+                tools:background="#3D73E9" />
+
+            <TextView
+                android:id="@+id/navCategoryLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/edit_action_text"
+                android:textSize="16sp"
+                tools:text="Evento" />
+
+            <ImageView
+                android:id="@+id/categorySelectedCheck"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_check_24"
+                android:visibility="gone"
+                app:tint="@color/edit_action_text"
+                tools:visibility="visible" />
+
+        </LinearLayout>
+
+        <!-- boarding pass only: the transit types, shown once the boarding pass is the chosen category -->
+        <LinearLayout
+            android:id="@+id/transitOptions"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:textColor="@color/edit_action_text"
-            android:textSize="16sp"
-            tools:text="Evento" />
-
-        <ImageView
-            android:id="@+id/categorySelectedCheck"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_check_24"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="10dp"
             android:visibility="gone"
-            app:tint="@color/edit_action_text"
             tools:visibility="visible" />
 
     </LinearLayout>

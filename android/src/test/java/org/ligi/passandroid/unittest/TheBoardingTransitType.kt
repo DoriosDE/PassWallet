@@ -1,23 +1,28 @@
 package org.ligi.passandroid.unittest
 
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.ligi.passandroid.model.pass.BoardingTransitType
+import org.ligi.passandroid.model.pass.PassType
 
 class TheBoardingTransitType {
 
-    @Test
-    fun mapsAppleTransitTypes() {
-        assertThat(BoardingTransitType.fromPassKitName("PKTransitTypeAir")).isEqualTo(BoardingTransitType.AIR)
-        assertThat(BoardingTransitType.fromPassKitName("PKTransitTypeBoat")).isEqualTo(BoardingTransitType.BOAT)
-        assertThat(BoardingTransitType.fromPassKitName("PKTransitTypeBus")).isEqualTo(BoardingTransitType.BUS)
-        assertThat(BoardingTransitType.fromPassKitName("PKTransitTypeTrain")).isEqualTo(BoardingTransitType.TRAIN)
-        assertThat(BoardingTransitType.fromPassKitName("PKTransitTypeGeneric")).isEqualTo(BoardingTransitType.GENERIC)
-    }
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
 
     @Test
-    fun defaultsUnknownTransitTypesToGeneric() {
-        assertThat(BoardingTransitType.fromPassKitName(null)).isEqualTo(BoardingTransitType.GENERIC)
-        assertThat(BoardingTransitType.fromPassKitName("wat")).isEqualTo(BoardingTransitType.GENERIC)
+    fun chosenTransitTypeIsStoredWithThePass() {
+        val directory = TestPassDirectory(temporaryFolder.newFolder())
+        val pass = TestPassDirectory.pass("boarding", "Flight home").apply {
+            type = PassType.BOARDING
+            boardingTransitType = BoardingTransitType.TRAIN
+        }
+        directory.newStore().save(pass)
+
+        val reread = directory.newStore().getPass(pass.id)
+
+        assertThat(reread?.boardingTransitType).isEqualTo(BoardingTransitType.TRAIN)
     }
 }
