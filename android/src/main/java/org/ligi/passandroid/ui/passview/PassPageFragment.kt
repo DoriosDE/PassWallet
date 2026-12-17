@@ -4,7 +4,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
-import android.text.util.Linkify
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +15,6 @@ import androidx.annotation.StringRes
 import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
 import androidx.core.text.parseAsHtml
-import androidx.core.text.util.LinkifyCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import org.koin.android.ext.android.inject
@@ -31,8 +29,6 @@ import org.ligi.passandroid.ui.BarcodePanel
 import org.ligi.passandroid.ui.showBitmapOrHide
 import org.ligi.passandroid.ui.EXTRA_PASS_ID
 import org.ligi.passandroid.ui.getBitmap
-
-internal const val LINKIFY_MASK = Linkify.WEB_URLS or Linkify.EMAIL_ADDRESSES or Linkify.PHONE_NUMBERS
 
 /**
  * One page of the pass view, showing the pass whose id is in the arguments ([EXTRA_PASS_ID]).
@@ -84,7 +80,7 @@ abstract class PassPageFragment : Fragment() {
         } else {
             moreTextView.visibility = View.GONE
         }
-        LinkifyCompat.addLinks(backFields, LINKIFY_MASK)
+        linkifyPassText(backFields)
     }
 
     /** shows the barcode and opens it in fullscreen when tapped */

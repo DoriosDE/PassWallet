@@ -11,7 +11,6 @@ import android.widget.RelativeLayout
 import android.widget.LinearLayout
 import androidx.cardview.widget.CardView
 import androidx.core.graphics.ColorUtils
-import androidx.core.text.util.LinkifyCompat
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.pass.BoardingTransitType
 import org.ligi.passandroid.model.pass.PassType
@@ -150,8 +149,8 @@ class PkpassFragment : PassPageFragment() {
                     }
                 }
                 fieldMap[hint]!!.addView(v)
-                key?.let { LinkifyCompat.addLinks(it, LINKIFY_MASK) }
-                value?.let { LinkifyCompat.addLinks(it, LINKIFY_MASK) }
+                key?.let(::linkifyPassText)
+                value?.let(::linkifyPassText)
                 fieldCount[hint] = 1 + fieldCount[hint]!!
             }
         }

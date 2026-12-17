@@ -7,7 +7,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.core.graphics.ColorUtils
-import androidx.core.text.util.LinkifyCompat
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.PassBitmapDefinitions
 import org.ligi.passandroid.model.pass.Pass
@@ -63,8 +62,8 @@ class GenericPassFragment : PassPageFragment() {
                 }
 
                 front_field_container.addView(v)
-                key?.let { LinkifyCompat.addLinks(it, LINKIFY_MASK) }
-                value?.let { LinkifyCompat.addLinks(it, LINKIFY_MASK) }
+                key?.let(::linkifyPassText)
+                value?.let(::linkifyPassText)
             }
         }
 
