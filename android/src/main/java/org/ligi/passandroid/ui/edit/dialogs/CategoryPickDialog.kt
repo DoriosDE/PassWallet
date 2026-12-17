@@ -27,7 +27,7 @@ fun showCategoryPickDialog(context: Context, pass: Pass, passStore: PassStore, r
     passTypes.forEach { type ->
         val row = ItemCategoryPickBinding.inflate(LayoutInflater.from(context), binding.categoryOptions, false)
         row.categoryView.setAccentColor(pass.accentColor)
-        row.categoryView.setImageByCategory(type)
+        row.categoryView.setCategory(type, pass.boardingTransitType)
         iconBitmap?.let { row.categoryView.setIcon(it) }
         row.navCategoryLabel.setText(type.labelRes)
         row.categorySelectedCheck.visibility = if (pass.type == type) View.VISIBLE else View.GONE

@@ -31,7 +31,7 @@ abstract class PassViewHolder(val view: CardView) : RecyclerView.ViewHolder(view
         val categoryView = view.findViewById<CategoryIndicatorViewWithIcon>(R.id.categoryView)
         iconBitmap?.let { categoryView.setIcon(it) }
 
-        categoryView.setImageByCategory(pass.type)
+        categoryView.setCategory(pass.type, pass.boardingTransitType)
         categoryView.setAccentColor(pass.accentColor)
         applyPassColors(pass)
         val renderer = PassRenderers.forPass(pass)

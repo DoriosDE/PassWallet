@@ -14,6 +14,16 @@
         android:orientation="vertical"
         tools:ignore="ContentDescription" />
 
+    <!-- boarding passes: the transit symbol between the notches of the category picture -->
+    <ImageView
+        android:id="@+id/transitIconView"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="10dp"
+        android:visibility="gone"
+        tools:ignore="ContentDescription" />
+
     <ImageView
         android:layout_gravity="bottom|center"
         android:layout_margin="8dp"
