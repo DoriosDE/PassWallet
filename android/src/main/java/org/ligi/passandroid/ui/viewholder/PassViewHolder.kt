@@ -3,7 +3,6 @@ package org.ligi.passandroid.ui.viewholder
 import android.app.Activity
 import android.graphics.Color
 import android.text.format.DateUtils
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.core.graphics.ColorUtils
@@ -13,8 +12,6 @@ import org.ligi.passandroid.model.PassBitmapDefinitions
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.model.pass.PassField
-import org.ligi.passandroid.model.pass.PassType
-import org.ligi.passandroid.ui.rendering.BoardingTransitIcon
 import org.ligi.passandroid.ui.rendering.PassRenderers
 import org.ligi.passandroid.ui.views.CategoryIndicatorViewWithIcon
 import org.ligi.passandroid.ui.views.PassCardView
@@ -35,10 +32,6 @@ abstract class PassViewHolder(val view: CardView) : RecyclerView.ViewHolder(view
         iconBitmap?.let { categoryView.setIcon(it) }
 
         categoryView.setImageByCategory(pass.type)
-        if (pass.type == PassType.PKBOARDING || pass.type == PassType.BOARDING) {
-            categoryView.findViewById<ImageView>(R.id.topImageView)
-                .setImageResource(BoardingTransitIcon.drawableFor(pass.boardingTransitType))
-        }
         categoryView.setAccentColor(pass.accentColor)
         applyPassColors(pass)
         val renderer = PassRenderers.forPass(pass)
