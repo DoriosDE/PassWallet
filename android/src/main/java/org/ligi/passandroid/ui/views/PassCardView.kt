@@ -158,6 +158,11 @@ class PassCardView @JvmOverloads constructor(
     private class RoundNotchEdge(private val radius: Float, private val centerAt: (Float) -> Float) : EdgeTreatment() {
         override fun getEdgePath(length: Float, center: Float, interpolation: Float, shapePath: ShapePath) {
             val notchRadius = radius * interpolation
+            // while the card is still (too) small, e.g. before it is laid out, the edge stays straight
+            if (notchRadius <= 0f || length <= 2 * notchRadius) {
+                shapePath.lineTo(length, 0f)
+                return
+            }
             val notchCenter = centerAt(length).coerceIn(notchRadius, length - notchRadius)
             shapePath.lineTo(notchCenter - notchRadius, 0f)
             // positive y points into the card
