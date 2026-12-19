@@ -47,11 +47,10 @@ class PassGroups(
      * The passes to swipe through while looking at [pass]: its pass group, or - when it is in none -
      * the passes of its list that are in no pass group either. In sort order.
      */
-    fun swipeSetFor(pass: Pass): List<Pass> {
-        val entries = entriesIn(listStateOf(pass))
-        return groupOf(pass, entries)?.passes
-            ?: entries.filterIsInstance<PassListEntry.Single>().map { it.pass }
-    }
+    fun swipeSetFor(pass: Pass): List<Pass> = swipeSetFor(pass, entriesIn(listStateOf(pass)))
+
+    private fun swipeSetFor(pass: Pass, entries: List<PassListEntry>): List<Pass> =
+        groupOf(pass, entries)?.passes ?: entries.filterIsInstance<PassListEntry.Single>().map { it.pass }
 
     /**
      * What the pass view shows for the pass with [passId], read anew from the store: the passes to swipe through
@@ -59,10 +58,12 @@ class PassGroups(
      */
     fun pagesFor(passId: String): PassPages {
         val pass = passStore.getPass(passId) ?: return PassPages.Gone
-        val passes = swipeSetFor(pass)
+        // the list is worked out once for both: the passes to swipe through and whether they are a pass group
+        val entries = entriesIn(listStateOf(pass))
+        val passes = swipeSetFor(pass, entries)
         val position = passes.indexOfFirst { it.id == passId }
         if (position < 0) return PassPages.Gone
-        return PassPages.Showing(passes, position, isPassGroup = groupOf(pass) != null)
+        return PassPages.Showing(passes, position, isPassGroup = groupOf(pass, entries) != null)
     }
 
     /**

@@ -132,4 +132,14 @@ class ThePassPages {
         assertThat(ids(pages)).containsExactly("single", "m1", "m2")
         assertThat(pages.groupPosition).isNull()
     }
+
+    @Test
+    fun theListIsWorkedOutOnlyOnce() {
+        active(pass("single", 1), pass("m1", 2, group), pass("m2", 3, group))
+        directory.sortOrderReads = 0
+
+        showing("m2")
+
+        assertThat(directory.sortOrderReads).isEqualTo(1)
+    }
 }

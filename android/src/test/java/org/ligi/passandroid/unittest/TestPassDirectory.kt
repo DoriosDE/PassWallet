@@ -22,8 +22,11 @@ class TestPassDirectory(root: File) {
     var sortOrder = PassSortOrder.DATE_DESC
     var groupingEnabled = true
 
+    /** how often the sort order was read - each time a list is worked out */
+    var sortOrderReads = 0
+
     val settings = object : Settings {
-        override fun getSortOrder() = sortOrder
+        override fun getSortOrder() = sortOrder.also { sortOrderReads++ }
         override fun doTraceDroidEmailSend() = false
         override fun getPassesDir() = File(root, "passes")
         override fun getStateDir() = File(root, "state")
