@@ -54,6 +54,18 @@ class PassGroups(
     }
 
     /**
+     * What the pass view shows for the pass with [passId], read anew from the store: the passes to swipe through
+     * (see [swipeSetFor]) and where it is among them - [PassPages.Gone] when the pass no longer exists.
+     */
+    fun pagesFor(passId: String): PassPages {
+        val pass = passStore.getPass(passId) ?: return PassPages.Gone
+        val passes = swipeSetFor(pass)
+        val position = passes.indexOfFirst { it.id == passId }
+        if (position < 0) return PassPages.Gone
+        return PassPages.Showing(passes, position, isPassGroup = groupOf(pass) != null)
+    }
+
+    /**
      * What [pass] could be grouped with: the other entries of its list, without its own pass group.
      * Empty with grouping switched off.
      */

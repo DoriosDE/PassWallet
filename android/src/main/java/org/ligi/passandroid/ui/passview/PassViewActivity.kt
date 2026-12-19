@@ -14,6 +14,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import org.ligi.kaxt.disableRotation
 import org.ligi.passandroid.R
+import org.ligi.passandroid.model.PassPages
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.update.PassUpdater
 import org.ligi.passandroid.ui.applyMaterialInsets
@@ -21,6 +22,7 @@ import org.ligi.passandroid.ui.passlist.PassListActivity
 
 class PassViewActivity : SinglePassActivity() {
     private lateinit var pagerAdapter: CollectionPagerAdapter
+    private lateinit var pages: PassPages.Showing
     private lateinit var viewPager: ViewPager2
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,22 +48,20 @@ class PassViewActivity : SinglePassActivity() {
             content = findViewById(R.id.pager),
         )
 
-        pagerAdapter = CollectionPagerAdapter(
-            this,
-            passStore.groups.swipeSetFor(currentPass),
-            isGroup = passStore.groups.groupOf(currentPass) != null,
-        )
-        viewPager = findViewById(R.id.pager)
-        viewPager.adapter = pagerAdapter
-        val initialPosition = pagerAdapter.getPos(currentPass)
-        if (initialPosition < 0) {
+        val initialPages = passStore.groups.pagesFor(currentPass.id) as? PassPages.Showing
+        if (initialPages == null) {
             finish()
             return
         }
-        viewPager.currentItem = initialPosition
+        pages = initialPages
+        pagerAdapter = CollectionPagerAdapter(this, pages.passes)
+        viewPager = findViewById(R.id.pager)
+        viewPager.adapter = pagerAdapter
+        viewPager.currentItem = pages.position
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(pos: Int) {
-                currentPass = pagerAdapter.getPassOrNull(pos) ?: return
+                pages = pages.at(pos)
+                currentPass = pages.current
                 updateGroupPositionSubtitle()
             }
         })
@@ -76,49 +76,34 @@ class PassViewActivity : SinglePassActivity() {
         super.refresh()
         if (!::pagerAdapter.isInitialized) return
 
-        val pass = passStore.getPass(currentPass.id)
-        if (pass == null) {
-            finish()
-            return
+        when (val newPages = passStore.groups.pagesFor(currentPass.id)) {
+            PassPages.Gone -> finish()
+            is PassPages.Showing -> {
+                pages = newPages
+                currentPass = newPages.current
+                pagerAdapter.show(newPages.passes)
+                if (viewPager.currentItem != newPages.position) {
+                    viewPager.setCurrentItem(newPages.position, false)
+                }
+                updateGroupPositionSubtitle()
+            }
         }
-        currentPass = pass
-        pagerAdapter.show(passStore.groups.swipeSetFor(pass), isPassGroup = passStore.groups.groupOf(pass) != null)
-
-        val position = pagerAdapter.getPos(pass)
-        if (position < 0) {
-            finish()
-            return
-        }
-        if (viewPager.currentItem != position) {
-            viewPager.setCurrentItem(position, false)
-        }
-        updateGroupPositionSubtitle()
     }
 
     /**
-     * Shows "pass x of y" in the toolbar while looking at a group of passes.
+     * Shows "pass x of y" in the toolbar while swiping through a pass group.
      */
     private fun updateGroupPositionSubtitle() {
         val actionBar = supportActionBar ?: return
-        val position = pagerAdapter.getPos(currentPass)
-        actionBar.subtitle = if (pagerAdapter.isGroup && position >= 0) {
-            getString(R.string.pass_group_position, position + 1, pagerAdapter.itemCount)
-        } else {
-            null
-        }
+        actionBar.subtitle = pages.groupPosition?.let { getString(R.string.pass_group_position, it.number, it.count) }
     }
 
     inner class CollectionPagerAdapter(
             fa: FragmentActivity,
             private var passes: List<Pass>,
-            isGroup: Boolean,
     ) : FragmentStateAdapter(fa) {
 
         override fun getItemCount(): Int = passes.size
-
-        /** whether the passes are those of a pass group */
-        var isGroup: Boolean = isGroup
-            private set
 
         override fun createFragment(i: Int): Fragment = PassPageFragment.forPass(passes[i])
 
@@ -129,14 +114,9 @@ class PassViewActivity : SinglePassActivity() {
 
         private fun itemIdOf(pass: Pass): Long = pass.id.hashCode().toLong()
 
-        fun getPassOrNull(i: Int): Pass? = passes.getOrNull(i)
-
-        fun getPos(pass: Pass): Int = passes.indexOfFirst { it.id == pass.id }
-
         @SuppressLint("NotifyDataSetChanged") // any pass of the list may have changed
-        fun show(passes: List<Pass>, isPassGroup: Boolean) {
+        fun show(passes: List<Pass>) {
             this.passes = passes
-            isGroup = isPassGroup
             notifyDataSetChanged()
         }
     }
