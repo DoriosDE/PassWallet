@@ -2,7 +2,8 @@ package org.ligi.passandroid.ui.passimport
 
 import android.app.Activity
 import org.ligi.passandroid.R
-import org.ligi.passandroid.importer.BackgroundImport
+import org.ligi.passandroid.importer.PassImport
+import org.ligi.passandroid.importer.passImport
 import org.ligi.passandroid.importer.ImportInput
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.ui.createProgressDialog
@@ -11,7 +12,7 @@ import org.ligi.passandroid.ui.dismissSafely
 /**
  * Imports while a progress dialog is shown. Returns null when the activity is already finishing.
  */
-suspend fun Activity.importWithProgressDialog(passStore: PassStore, input: ImportInput): BackgroundImport.Outcome? {
+suspend fun Activity.importWithProgressDialog(passStore: PassStore, input: ImportInput): PassImport.Outcome? {
     if (isFinishing) {
         return null
     }
@@ -24,7 +25,7 @@ suspend fun Activity.importWithProgressDialog(passStore: PassStore, input: Impor
     dialog.show()
 
     return try {
-        BackgroundImport.run(this, passStore, input)
+        passImport(passStore).import(input)
     } finally {
         dialog.dismissSafely()
     }

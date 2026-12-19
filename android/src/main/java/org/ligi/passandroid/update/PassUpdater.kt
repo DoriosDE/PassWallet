@@ -5,8 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.ligi.passandroid.importer.BackgroundImport
-import org.ligi.passandroid.importer.ImportInput
+import org.ligi.passandroid.importer.importErrorText
+import org.ligi.passandroid.importer.passImporter
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
 import java.io.IOException
@@ -40,17 +40,14 @@ class PassUpdater(
             client.newCall(request).execute().use { response ->
                 when (val answer = UpdateResponse.of(response)) {
                     is UpdateResponse.Available -> {
-                        val imported = BackgroundImport.run(
-                            context,
-                            passStore,
-                            ImportInput(url, answer.body.byteStream()),
-                            overwrite = true,
-                        )
+                        // an update replaces the stored pass - it keeps its list and pass group (see applyUpdate)
+                        val imported = context.passImporter(passStore)
+                            .import(answer.body.byteStream(), source = url, overwrite = true)
                         // the pass store is used by the screens on the main thread - take the update over there
                         val updatedPass = withContext(Dispatchers.Main) {
                             imported.passIds.firstOrNull()?.let { passStore.applyUpdate(pass, it) }
                         }
-                        Outcome.Imported(updatedPass, imported.errorText.takeIf { it.isNotEmpty() })
+                        Outcome.Imported(updatedPass, context.importErrorText(imported.errors).takeIf { it.isNotEmpty() })
                     }
                     is UpdateResponse.Unavailable -> Outcome.Unavailable(answer.statusCode)
                 }

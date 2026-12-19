@@ -8,7 +8,6 @@ import okio.buffer
 import okio.source
 import org.ligi.passandroid.templates.createPassForImageImport
 import org.ligi.passandroid.templates.createPassForPDFImport
-import org.ligi.passandroid.model.ArchiveState
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.pdf.PDF_MAGIC
@@ -47,14 +46,13 @@ class ImageOrPdfImport(private val context: Context, private val passStore: Pass
         null
     }
 
-    /** stores [pass] as active pass; [writeStrip] writes the picture it shows (strip.png) */
+    /** stores [pass]; [writeStrip] writes the picture it shows (strip.png). [PassImport] makes it active */
     private fun storePassShowing(pass: Pass, writeStrip: (File) -> Unit): String {
         val passDir = passStore.directoryOf(pass.id)
         passDir.mkdirs()
         writeStrip(File(passDir, "strip.png"))
 
         passStore.save(pass)
-        passStore.archive.setState(pass, ArchiveState.ACTIVE)
         return pass.id
     }
 }

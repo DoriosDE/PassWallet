@@ -15,11 +15,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import org.ligi.kaxt.startActivityFromClass
-import org.ligi.passandroid.model.ArchiveState
 import org.ligi.passandroid.R
 import org.ligi.passandroid.backup.BackupArchive
 import org.ligi.passandroid.databinding.ActivityImportBinding
-import org.ligi.passandroid.importer.BackgroundImport
+import org.ligi.passandroid.importer.PassImport
+import org.ligi.passandroid.importer.importErrorText
+import org.ligi.passandroid.importer.passImport
 import org.ligi.passandroid.importer.ImportInput
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.ui.passlist.PassListActivity
@@ -48,16 +49,9 @@ class PassImportActivity : AppCompatActivity() {
         getParcelableExtra(Intent.EXTRA_STREAM)
     }
 
-    /** imported passes become active and join pass groups of matching passes - returns how many were grouped */
-    private fun takeOverImportedPasses(passIds: List<String>): Int {
-        if (passIds.isEmpty()) return 0
-        passStore.archive.setState(passIds.mapNotNull { passStore.getPass(it) }, ArchiveState.ACTIVE)
-        return passStore.groups.autoGroup(passIds)
-    }
-
-    private fun onImported(outcome: BackgroundImport.Outcome) {
-        val groupedCount = takeOverImportedPasses(outcome.passIds)
+    private fun onImported(outcome: PassImport.Outcome) {
         if (isFinishing) return
+        val groupedCount = outcome.groupedCount
 
         if (groupedCount > 0) {
             Toast.makeText(
@@ -68,10 +62,10 @@ class PassImportActivity : AppCompatActivity() {
         }
 
         // e.g. broken passes in a collection: the good ones are imported, all problems are shown together
-        if (outcome.errorMessages.isNotEmpty()) {
+        if (outcome.errors.isNotEmpty()) {
             showImportErrorDialog(
                 title = getString(R.string.invalid_passbook_title),
-                message = outcome.errorText,
+                message = importErrorText(outcome.errors),
                 finishOnOk = true,
             )
             return
@@ -115,8 +109,7 @@ class PassImportActivity : AppCompatActivity() {
                         if (isFinishing) {
                             // the screen is already closing: import silently without dialogs
                             withContext(NonCancellable) {
-                                val outcome = BackgroundImport.run(application, passStore, input)
-                                takeOverImportedPasses(outcome.passIds)
+                                application.passImport(passStore).import(input)
                             }
                         } else {
                             val outcome = importWithProgressDialog(passStore, input)
