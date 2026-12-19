@@ -2,6 +2,20 @@
 
 An Android wallet for passes: tickets, boarding passes, loyalty cards and coupons that are imported from Passbook files, images or PDFs, or made by hand.
 
+## Passes
+
+**Category**:
+What kind of pass a **Pass** is: boarding pass, event ticket, store card, coupon, generic. Chosen by its issuer or by the user.
+_Avoid_: type, pass type
+
+**Credential**:
+A **Pass** that proves who its holder is, such as a membership card or an ID, recognised from its content and shown like an ID card, in any **Category** but boarding pass.
+_Avoid_: visual type, ID pass
+
+**Legacy store card**:
+A **Pass** of an old store-card layout (e.g. Renfe cards), recognised from its content and shown with its logo and fields placed like the printed card. A **Credential** is never a legacy store card.
+_Avoid_: store-card-like
+
 ## Lists
 
 **List**:
