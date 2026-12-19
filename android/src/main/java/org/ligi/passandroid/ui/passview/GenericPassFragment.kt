@@ -5,12 +5,12 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.PassBitmapDefinitions
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.model.pass.PassVisualType
 import org.ligi.passandroid.ui.labelRes
+import org.ligi.passandroid.ui.rendering.PassColors
 import org.ligi.passandroid.ui.getBitmap
 
 
@@ -32,8 +32,9 @@ class GenericPassFragment : PassPageFragment() {
         }
 
         val backStrBuilder = StringBuilder()
-        val foregroundColor = readableForegroundFor(pass.accentColor)
-        val secondaryColor = ColorUtils.setAlphaComponent(foregroundColor, 210)
+        val colors = PassColors(pass)
+        val foregroundColor = colors.foreground
+        val secondaryColor = colors.label
 
         val front_field_container = root.findViewById<LinearLayout>(R.id.front_field_container)
         front_field_container.removeAllViews()

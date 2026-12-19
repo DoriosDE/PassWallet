@@ -9,12 +9,12 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.RelativeLayout
 import android.widget.LinearLayout
-import androidx.core.graphics.ColorUtils
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.pass.BoardingTransitType
 import org.ligi.passandroid.model.pass.PassType
 import org.ligi.passandroid.model.pass.PassVisualType
 import org.ligi.passandroid.ui.rendering.BoardingTransitIcon
+import org.ligi.passandroid.ui.rendering.PassColors
 import org.ligi.passandroid.ui.rendering.PassRenderers
 
 private val CREDENTIAL_PURPLE = Color.rgb(102, 51, 153)
@@ -45,8 +45,9 @@ class PkpassFragment : PassPageFragment() {
             fieldCount[it.key] = 0
         }
 
-        val foregroundColor = readableForegroundFor(pass.accentColor)
-        val labelColor = ColorUtils.setAlphaComponent(foregroundColor, 210)
+        val colors = PassColors(pass)
+        val foregroundColor = colors.foreground
+        val labelColor = colors.label
         val isStoreCard = pass.type == PassType.LOYALTY
         val renderer = PassRenderers.forPass(pass)
         val frontValueColor = if (isCredential) CREDENTIAL_PURPLE else foregroundColor

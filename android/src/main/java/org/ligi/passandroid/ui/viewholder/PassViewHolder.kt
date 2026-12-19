@@ -1,17 +1,16 @@
 package org.ligi.passandroid.ui.viewholder
 
 import android.app.Activity
-import android.graphics.Color
 import android.text.format.DateUtils
 import android.widget.TextView
 import androidx.cardview.widget.CardView
-import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.PassBitmapDefinitions
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.model.pass.PassField
+import org.ligi.passandroid.ui.rendering.PassColors
 import org.ligi.passandroid.ui.rendering.PassRenderers
 import org.ligi.passandroid.ui.views.CategoryIndicatorViewWithIcon
 import org.ligi.passandroid.ui.views.PassCardView
@@ -43,12 +42,11 @@ abstract class PassViewHolder(val view: CardView) : RecyclerView.ViewHolder(view
     }
 
     private fun applyPassColors(pass: Pass) {
-        val foregroundColor = if (ColorUtils.calculateLuminance(pass.accentColor) > 0.55) Color.BLACK else Color.WHITE
-        val secondaryColor = ColorUtils.setAlphaComponent(foregroundColor, 210)
-        view.setCardBackgroundColor(pass.accentColor)
+        val colors = PassColors(pass)
+        view.setCardBackgroundColor(colors.background)
         (view as? PassCardView)?.passType = pass.type
-        view.findViewById<TextView>(R.id.passTitle).setTextColor(foregroundColor)
-        view.findViewById<TextView>(R.id.date).setTextColor(secondaryColor)
+        view.findViewById<TextView>(R.id.passTitle).setTextColor(colors.foreground)
+        view.findViewById<TextView>(R.id.date).setTextColor(colors.label)
     }
 
     fun getExtraString(pass: Pass) = pass.fields.firstOrNull { !it.hide }?.let { getExtraStringForField(it) }

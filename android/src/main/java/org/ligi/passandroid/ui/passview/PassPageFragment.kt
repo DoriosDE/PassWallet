@@ -2,7 +2,6 @@ package org.ligi.passandroid.ui.passview
 
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,13 +11,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
-import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import org.koin.android.ext.android.inject
 import org.ligi.passandroid.R
+import org.ligi.passandroid.templates.APP
 import org.ligi.passandroid.model.PassBitmapDefinitions
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
@@ -134,7 +133,7 @@ abstract class PassPageFragment : Fragment() {
     }
 
     private fun Pass.takeIconAsDetailLogoIfManualSimplePass(): Bitmap? {
-        if (app != "passandroid") return null
+        if (app != APP) return null
         if (getBitmap(passStore, PassBitmapDefinitions.BITMAP_LOGO) != null) return null
         if (getBitmap(passStore, PassBitmapDefinitions.BITMAP_STRIP) != null) return null
         if (getBitmap(passStore, PassBitmapDefinitions.BITMAP_THUMBNAIL) != null) return null
@@ -142,10 +141,6 @@ abstract class PassPageFragment : Fragment() {
         if (barCode == null) return null
         if (fields.count { !it.hide } > 2) return null
         return getBitmap(passStore, PassBitmapDefinitions.BITMAP_ICON)
-    }
-
-    protected fun readableForegroundFor(backgroundColor: Int): Int {
-        return if (ColorUtils.calculateLuminance(backgroundColor) > 0.55) Color.BLACK else Color.WHITE
     }
 
     protected fun dp(value: Int): Int {
