@@ -6,6 +6,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.ligi.passandroid.model.ArchiveState
 import org.ligi.passandroid.model.PassGrouping
+import org.ligi.passandroid.model.pass.PassField
 import org.ligi.passandroid.model.pass.PassVisualType
 import org.ligi.passandroid.update.applyUpdate
 import java.io.File
@@ -49,16 +50,62 @@ class TheFileSystemPassStore {
         assertThat(countChanges(store) { store.delete("p1") }).isEqualTo(1)
     }
 
+    /** main.json as written by an older version: a field naming the category in the import language, a stored visual type */
+    private fun writeOldMainJson(id: String, typeFieldLabel: String) {
+        newStore().save(pass(id, "Concert").apply {
+            fields = mutableListOf(
+                PassField("seat", "Seat", "12", false, "primaryFields"),
+                PassField("", typeFieldLabel, "Cupón", false),
+            )
+        })
+        val mainJson = File(directory.settings.getPassesDir(), "$id/main.json")
+        mainJson.writeText(mainJson.readText().replaceFirst("{", """{"visualType":"CREDENTIAL","""))
+    }
+
+    private fun mainJsonOf(id: String) = File(directory.settings.getPassesDir(), "$id/main.json")
+
     @Test
-    fun readingAPassThatIsBroughtUpToDateNotifiesNobody() {
-        newStore().save(pass("p1", "Concert").apply { visualType = PassVisualType.CREDENTIAL })
-        val store = newStore()
+    fun readingAnOldPassDropsTheFieldNamingTheCategoryAndWritesItBackQuietly() {
+        listOf("Type", "Typ", "Tipo", "TIPO").forEachIndexed { index, label ->
+            writeOldMainJson("old$index", label)
+            val store = newStore()
 
-        val notifications = countChanges(store) {
-            assertThat(store.getPass("p1")!!.visualType).isEqualTo(PassVisualType.DEFAULT)
+            val notifications = countChanges(store) {
+                assertThat(store.getPass("old$index")!!.fields.map { it.key }).describedAs(label).containsExactly("seat")
+            }
+
+            assertThat(notifications).isZero()
+            assertThat(mainJsonOf("old$index").readText()).doesNotContain("Cupón").doesNotContain("visualType")
         }
+    }
 
-        assertThat(notifications).isZero()
+    @Test
+    fun aFieldTheUserNamedTypeStays() {
+        newStore().save(pass("own", "Concert").apply {
+            fields = mutableListOf(PassField("type", "Type", "VIP", false), PassField("", "Typ", "VIP", true))
+        })
+
+        assertThat(newStore().getPass("own")!!.fields).hasSize(2)
+    }
+
+    @Test
+    fun theVisualTypeIsNotStoredButWorkedOutFromThePass() {
+        writeOldMainJson("p1", "Tipo")
+
+        assertThat(newStore().getPass("p1")!!.visualType).isEqualTo(PassVisualType.DEFAULT)
+
+        newStore().save(pass("p2", "Concert"))
+        assertThat(mainJsonOf("p2").readText()).doesNotContain("visualType")
+    }
+
+    @Test
+    fun readingAPassThatIsUpToDateWritesNothing() {
+        newStore().save(pass("p1", "Concert"))
+        mainJsonOf("p1").setLastModified(1_000_000L)
+
+        newStore().getPass("p1")
+
+        assertThat(mainJsonOf("p1").lastModified()).isEqualTo(1_000_000L)
     }
 
     @Test

@@ -10,7 +10,6 @@ import okio.sink
 import okio.source
 import org.ligi.passandroid.BuildConfig
 import org.ligi.passandroid.model.pass.Pass
-import org.ligi.passandroid.model.pass.PassVisualClassifier
 import java.io.File
 
 /**
@@ -105,7 +104,7 @@ class FileSystemPassStore(
         }
 
         if (result != null) {
-            if (updateVisualType(result)) {
+            if (dropFieldNamingTheCategory(result)) {
                 dirty = true
             }
             if (dirty) {
@@ -117,13 +116,12 @@ class FileSystemPassStore(
         return result
     }
 
-    /** the visual type depends on the pass content (e.g. a membership card shown as credential) - kept up to date */
-    private fun updateVisualType(pass: Pass): Boolean {
-        val classifiedVisualType = PassVisualClassifier.classify(pass)
-        if (pass.visualType == classifiedVisualType) return false
-
-        pass.visualType = classifiedVisualType
-        return true
+    /**
+     * Older versions added a front field naming the category, in the language of the import - the pass page now shows
+     * the category itself. Returns true when the field was found and removed.
+     */
+    private fun dropFieldNamingTheCategory(pass: Pass): Boolean = pass.fields.removeAll { field ->
+        field.key.isNullOrEmpty() && !field.hide && field.label?.lowercase() in CATEGORY_FIELD_LABELS
     }
 
     override fun getPass(id: String): Pass? {
@@ -168,5 +166,8 @@ class FileSystemPassStore(
     companion object {
         /** archive state of all passes, below [Settings.getStateDir] - also part of backups */
         const val ARCHIVE_STATE_FILE = "archive_state.json"
+
+        /** the label of the field naming the category, in every language it was written in (string "type") */
+        private val CATEGORY_FIELD_LABELS = setOf("type", "typ", "tipo")
     }
 }

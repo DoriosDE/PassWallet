@@ -19,7 +19,7 @@ class ThePassRenderers {
         this.fields = fields.toMutableList()
     }
 
-    /** the type field the pkpass reader adds - never on the front */
+    /** the field naming the category that older versions added - never on the front */
     private val typeField = PassField("", "Typ", "Ereignis", false)
 
     @Test
@@ -28,8 +28,9 @@ class ThePassRenderers {
         assertThat(PassRenderers.forPass(pass(PassType.PKBOARDING))).isSameAs(BoardingPassRenderer)
         assertThat(PassRenderers.forPass(pass(PassType.LOYALTY))).isSameAs(StoreCardRenderer)
         assertThat(PassRenderers.forPass(pass(PassType.COUPON))).isSameAs(GenericPassRenderer)
-        assertThat(PassRenderers.forPass(pass(PassType.EVENT).apply { visualType = PassVisualType.CREDENTIAL }))
-            .isSameAs(CredentialPassRenderer)
+        val credential = pass(PassType.EVENT, field("headerFields", "Member number", "42")).apply { description = "Membership card" }
+        assertThat(credential.visualType).isEqualTo(PassVisualType.CREDENTIAL)
+        assertThat(PassRenderers.forPass(credential)).isSameAs(CredentialPassRenderer)
     }
 
     @Test

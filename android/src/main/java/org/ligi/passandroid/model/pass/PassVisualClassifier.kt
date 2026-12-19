@@ -1,10 +1,30 @@
 package org.ligi.passandroid.model.pass
 
+/**
+ * Works out how a pass is shown from its content (see [Pass.visualType]). A credential is never a legacy store card.
+ */
 object PassVisualClassifier {
 
-    fun classify(pass: Pass): PassVisualType {
-        return if (looksLikeCredential(pass)) PassVisualType.CREDENTIAL else PassVisualType.DEFAULT
+    fun classify(pass: Pass): PassVisualType = when {
+        looksLikeCredential(pass) -> PassVisualType.CREDENTIAL
+        looksLikeLegacyStoreCard(pass) -> PassVisualType.LEGACY_STORE_CARD
+        else -> PassVisualType.DEFAULT
     }
+
+    private fun looksLikeLegacyStoreCard(pass: Pass): Boolean {
+        val text = buildString {
+            append(pass.description.orEmpty()).append(' ')
+            append(pass.creator.orEmpty()).append(' ')
+            pass.fields.forEach { field ->
+                append(field.key.orEmpty()).append(' ')
+                append(field.label.orEmpty()).append(' ')
+                append(field.value.orEmpty()).append(' ')
+            }
+        }.lowercase()
+        return LEGACY_STORE_CARD_MARKERS.any { text.contains(it) }
+    }
+
+    private val LEGACY_STORE_CARD_MARKERS = listOf("renfe", "numtarjeta", "nº mas", "tarjeta plata")
 
     private fun looksLikeCredential(pass: Pass): Boolean {
         if (pass.type == PassType.BOARDING || pass.type == PassType.PKBOARDING) return false

@@ -1,6 +1,5 @@
 package org.ligi.passandroid.unittest
 
-import android.content.Context
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -12,7 +11,6 @@ import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.Settings
 import org.ligi.passandroid.model.PassSortOrder
 import org.ligi.passandroid.model.pass.Pass
-import org.mockito.Mockito.mock
 import java.io.File
 import org.ligi.passandroid.reader.PkpassReader
 
@@ -36,7 +34,7 @@ class TestPassDirectory(root: File) {
     private val moshi = PassWalletMoshi.create()
 
     /** a fresh store on this directory - like the app after a restart */
-    fun newStore() = FileSystemPassStore(settings, moshi) { passDirectory -> PkpassReader.read(passDirectory, "en", mock(Context::class.java)) }
+    fun newStore() = FileSystemPassStore(settings, moshi) { passDirectory -> PkpassReader.read(passDirectory, "en") }
 
     companion object {
         fun pass(id: String, description: String) = Pass(id).apply {

@@ -33,7 +33,9 @@ class Pass(val id: String) {
 
     var boardingTransitType: BoardingTransitType = BoardingTransitType.GENERIC
 
-    var visualType: PassVisualType = PassVisualType.DEFAULT
+    /** how the pass is shown - worked out from its content on every read, never stored */
+    val visualType: PassVisualType
+        get() = PassVisualClassifier.classify(this)
 
     var barCode: BarCode? = null
 

@@ -1,6 +1,5 @@
 package org.ligi.passandroid.reader
 
-import android.content.Context
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -8,19 +7,12 @@ import org.junit.rules.TemporaryFolder
 import org.ligi.passandroid.model.PassGrouping
 import org.ligi.passandroid.model.pass.PassBarCodeFormat
 import org.ligi.passandroid.model.pass.PassType
-import org.mockito.ArgumentMatchers.anyInt
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.`when`
 import java.io.File
 
 class ThePkpassReader {
 
     @get:Rule
     val temporaryFolder = TemporaryFolder()
-
-    private val context = mock(Context::class.java).apply {
-        `when`(getString(anyInt())).thenReturn("Type")
-    }
 
     private fun passDirectory(passJson: String, vararg files: Pair<String, String>) = temporaryFolder.newFolder("pass-id").apply {
         File(this, "pass.json").writeText(passJson)
@@ -47,7 +39,7 @@ class ThePkpassReader {
 
     @Test
     fun readsTheDataOfAnEventTicket() {
-        val pass = PkpassReader.read(passDirectory(eventTicket), "en", context)!!
+        val pass = PkpassReader.read(passDirectory(eventTicket), "en")!!
 
         assertThat(pass.id).isEqualTo("pass-id")
         assertThat(pass.type).isEqualTo(PassType.EVENT)
@@ -66,13 +58,13 @@ class ThePkpassReader {
     }
 
     @Test
-    fun readsFrontAndHiddenBackFieldsPlusTheType() {
-        val pass = PkpassReader.read(passDirectory(eventTicket), "en", context)!!
+    fun readsFrontAndHiddenBackFieldsOnly() {
+        val pass = PkpassReader.read(passDirectory(eventTicket), "en")!!
 
+        // no field naming the category: it would be in the language of the import
         assertThat(pass.fields.map { Triple(it.label, it.value, it.hide) }).containsExactly(
             Triple("Event", "Concert", false),
             Triple("Terms", "No refunds", true),
-            Triple("Type", "Type", false),
         )
         assertThat(pass.fields.first().hint).isEqualTo("primaryFields")
     }
@@ -84,7 +76,7 @@ class ThePkpassReader {
             "de.lproj/pass.strings" to "\"EVENT_NAME\" = \"Konzert\";",
         )
 
-        val pass = PkpassReader.read(directory, "de", context)!!
+        val pass = PkpassReader.read(directory, "de")!!
 
         assertThat(pass.description).isEqualTo("Konzert")
         assertThat(pass.fields.first().value).isEqualTo("Konzert")
@@ -96,7 +88,7 @@ class ThePkpassReader {
             """{"description": "Odd", "relevantDate": "2013-12-25T00:00-57:00", "barcode": {"format": "PKBarcodeFormatQR"}}"""
         )
 
-        val pass = PkpassReader.read(directory, "en", context)!!
+        val pass = PkpassReader.read(directory, "en")!!
 
         assertThat(pass.description).isEqualTo("Odd")
         assertThat(pass.calendarTimespan).isNull()
@@ -105,7 +97,7 @@ class ThePkpassReader {
 
     @Test
     fun withSeveralStylesTheLastKnownOneIsUsed() {
-        val pass = PkpassReader.read(passDirectory("""{"coupon": {}, "storeCard": {}}"""), "en", context)!!
+        val pass = PkpassReader.read(passDirectory("""{"coupon": {}, "storeCard": {}}"""), "en")!!
 
         assertThat(pass.type).isEqualTo(PassType.LOYALTY)
     }
@@ -121,7 +113,7 @@ class ThePkpassReader {
             "strip@2x.png" to "strip@2x",
         )
 
-        PkpassReader.read(directory, "de", context)
+        PkpassReader.read(directory, "de")
 
         assertThat(File(directory, "icon.png").readText()).isEqualTo("icon@2x")
         assertThat(File(directory, "logo.png").readText()).isEqualTo("logo")
@@ -133,6 +125,6 @@ class ThePkpassReader {
     fun withoutPassJsonThereIsNoPass() {
         val directory = temporaryFolder.newFolder("empty")
 
-        assertThat(PkpassReader.read(directory, "en", context)).isNull()
+        assertThat(PkpassReader.read(directory, "en")).isNull()
     }
 }

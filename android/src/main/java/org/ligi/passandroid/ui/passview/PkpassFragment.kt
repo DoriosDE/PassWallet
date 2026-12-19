@@ -13,7 +13,6 @@ import androidx.core.graphics.ColorUtils
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.pass.BoardingTransitType
 import org.ligi.passandroid.model.pass.PassType
-import org.ligi.passandroid.model.pass.PassVisualClassifier
 import org.ligi.passandroid.model.pass.PassVisualType
 import org.ligi.passandroid.ui.rendering.BoardingTransitIcon
 import org.ligi.passandroid.ui.rendering.PassRenderers
@@ -23,7 +22,7 @@ private val CREDENTIAL_PURPLE = Color.rgb(102, 51, 153)
 /** the page in pkpass layout: header, primary, secondary and auxiliary fields - for events, boarding passes, store cards and credentials */
 class PkpassFragment : PassPageFragment() {
 
-    override fun extrasLayout() = if (ensureCredentialVisualType()) {
+    override fun extrasLayout() = if (isCredential) {
         R.layout.pkpass_view_credential_data
     } else {
         R.layout.pkpass_view_extra_data
@@ -48,7 +47,6 @@ class PkpassFragment : PassPageFragment() {
 
         val foregroundColor = readableForegroundFor(pass.accentColor)
         val labelColor = ColorUtils.setAlphaComponent(foregroundColor, 210)
-        val isCredential = ensureCredentialVisualType()
         val isStoreCard = pass.type == PassType.LOYALTY
         val renderer = PassRenderers.forPass(pass)
         val frontValueColor = if (isCredential) CREDENTIAL_PURPLE else foregroundColor
@@ -186,13 +184,7 @@ class PkpassFragment : PassPageFragment() {
         return BoardingTransitIcon.drawableFor(transitType)
     }
 
-    private fun ensureCredentialVisualType(): Boolean {
-        val classifiedVisualType = PassVisualClassifier.classify(pass)
-        if (classifiedVisualType == PassVisualType.CREDENTIAL && pass.visualType != PassVisualType.CREDENTIAL) {
-            pass.visualType = PassVisualType.CREDENTIAL
-        }
-        return pass.visualType == PassVisualType.CREDENTIAL
-    }
+    private val isCredential get() = pass.visualType == PassVisualType.CREDENTIAL
 
     private fun applyCredentialLayout(root: View) {
         val logoView = root.findViewById<ImageView>(R.id.logo_img_view)

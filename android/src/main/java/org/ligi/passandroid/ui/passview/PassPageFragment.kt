@@ -23,7 +23,6 @@ import org.ligi.passandroid.model.PassBitmapDefinitions
 import org.ligi.passandroid.model.PassStore
 import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.model.pass.PassType
-import org.ligi.passandroid.model.pass.PassVisualClassifier
 import org.ligi.passandroid.model.pass.PassVisualType
 import org.ligi.passandroid.ui.BarcodePanel
 import org.ligi.passandroid.ui.showBitmapOrHide
@@ -159,10 +158,6 @@ abstract class PassPageFragment : Fragment() {
          * everything else the generic one.
          */
         fun forPass(pass: Pass): PassPageFragment {
-            if (PassVisualClassifier.classify(pass) == PassVisualType.CREDENTIAL) {
-                pass.visualType = PassVisualType.CREDENTIAL
-            }
-
             val fragment = if (pass.visualType == PassVisualType.CREDENTIAL) {
                 PkpassFragment()
             } else {

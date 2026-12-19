@@ -9,6 +9,8 @@ import androidx.core.graphics.ColorUtils
 import org.ligi.passandroid.R
 import org.ligi.passandroid.model.PassBitmapDefinitions
 import org.ligi.passandroid.model.pass.Pass
+import org.ligi.passandroid.model.pass.PassVisualType
+import org.ligi.passandroid.ui.labelRes
 import org.ligi.passandroid.ui.getBitmap
 
 
@@ -21,7 +23,7 @@ class GenericPassFragment : PassPageFragment() {
         super.onResume()
 
         val root = requireView()
-        val isStoreCardLike = pass.looksLikeLegacyStoreCard()
+        val isStoreCardLike = pass.visualType == PassVisualType.LEGACY_STORE_CARD
         showBarcode(root)
 
         val logoBitmap = showPictures(root)
@@ -40,7 +42,6 @@ class GenericPassFragment : PassPageFragment() {
             if (field.hide) {
                 backStrBuilder.append(field.toHtmlSnippet())
             } else {
-                if (isStoreCardLike && field.isGeneratedTypeField()) continue
                 val v = requireActivity().layoutInflater.inflate(R.layout.main_field_item, front_field_container, false)
                 val key = v?.findViewById<TextView>(R.id.key)
                 val value = v?.findViewById<TextView>(R.id.value)
@@ -64,6 +65,10 @@ class GenericPassFragment : PassPageFragment() {
                 key?.let(::linkifyPassText)
                 value?.let(::linkifyPassText)
             }
+        }
+
+        if (!isStoreCardLike) {
+            front_field_container.addView(categoryRow(front_field_container, foregroundColor, secondaryColor))
         }
 
         showBackFields(root, "$backStrBuilder", if (isStoreCardLike) R.string.pass_details else R.string.more)
@@ -93,23 +98,17 @@ class GenericPassFragment : PassPageFragment() {
         parent.addView(logoView, 0)
     }
 
-    private fun Pass.looksLikeLegacyStoreCard(): Boolean {
-        val haystack = buildString {
-            append(description.orEmpty()).append(' ')
-            append(creator.orEmpty()).append(' ')
-            fields.forEach { field ->
-                append(field.key.orEmpty()).append(' ')
-                append(field.label.orEmpty()).append(' ')
-                append(field.value.orEmpty()).append(' ')
-            }
-        }.lowercase()
-        return haystack.contains("renfe") ||
-            haystack.contains("numtarjeta") ||
-            haystack.contains("nº mas") ||
-            haystack.contains("tarjeta plata")
-    }
-
-    private fun org.ligi.passandroid.model.pass.PassField.isGeneratedTypeField(): Boolean {
-        return key.isNullOrBlank() && label.equals(getString(R.string.type), ignoreCase = true)
+    /** "Type: <category>" in the current language */
+    private fun categoryRow(parent: LinearLayout, valueColor: Int, labelColor: Int): View {
+        val row = requireActivity().layoutInflater.inflate(R.layout.main_field_item, parent, false)
+        row.findViewById<TextView>(R.id.key).apply {
+            text = getString(R.string.type)
+            setTextColor(labelColor)
+        }
+        row.findViewById<TextView>(R.id.value).apply {
+            text = getString(pass.type.labelRes)
+            setTextColor(valueColor)
+        }
+        return row
     }
 }

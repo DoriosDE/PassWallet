@@ -29,7 +29,7 @@ open class App : Application() {
             single {
                 FileSystemPassStore(get(), moshi) { passDirectory ->
                     val language = ConfigurationCompat.getLocales(resources.configuration)[0]?.language ?: Locale.getDefault().language
-                    PkpassReader.read(passDirectory, language, this@App)
+                    PkpassReader.read(passDirectory, language)
                 } as PassStore
             }
             single { settings as Settings }

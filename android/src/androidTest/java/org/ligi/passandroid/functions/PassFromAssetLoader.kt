@@ -37,7 +37,7 @@ fun loadPassFromAsset(asset: String, callback: (pass: Pass?) -> Unit) {
 
         assertThat(outcome.errorMessages).isEmpty()
         val uuid = outcome.passIds.first()
-        callback.invoke(PkpassReader.read(File(targetPath, uuid), "en", instrumentation.targetContext))
+        callback.invoke(PkpassReader.read(File(targetPath, uuid), "en"))
 
     } catch (e: Exception) {
         fail("should be able to load file ", e)

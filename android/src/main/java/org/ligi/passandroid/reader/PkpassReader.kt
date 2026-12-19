@@ -1,11 +1,9 @@
 package org.ligi.passandroid.reader
 
-import android.content.Context
 import android.graphics.Color
 import org.json.JSONException
 import org.json.JSONObject
 import org.ligi.kaxt.parseColor
-import org.ligi.passandroid.R
 import org.ligi.passandroid.model.PassBitmapDefinitions
 import org.ligi.passandroid.model.PassGrouping
 import org.ligi.passandroid.model.pass.BarCode
@@ -14,8 +12,6 @@ import org.ligi.passandroid.model.pass.Pass
 import org.ligi.passandroid.model.pass.PassField
 import org.ligi.passandroid.model.pass.PassLocation
 import org.ligi.passandroid.model.pass.PassType
-import org.ligi.passandroid.model.pass.PassVisualClassifier
-import org.ligi.passandroid.ui.labelRes
 import org.threeten.bp.DateTimeException
 import org.threeten.bp.ZonedDateTime
 import timber.log.Timber
@@ -44,7 +40,7 @@ object PkpassReader {
      * Reads the pass in [passDirectory] (its name is the pass id), texts in [language] where the pass is translated.
      * Puts the best version of each picture where the pass expects it. Returns null without a readable pass.json.
      */
-    fun read(passDirectory: File, language: String, context: Context): Pass? {
+    fun read(passDirectory: File, language: String): Pass? {
         val localizedPath = findLocalizedPath(passDirectory, language)
         val translation = PkpassTranslation()
         localizedPath?.let { translation.loadFromFile(File(it, "pass.strings")) }
@@ -77,12 +73,11 @@ object PkpassReader {
         pass.labelColorValue = passJSON.stringOrNull("labelColor")
         passJSON.stringOrNull("description")?.let { pass.description = translation.translate(it) }
 
-        readTypeAndFields(pass, passJSON, translation, context)
+        readTypeAndFields(pass, passJSON, translation)
 
         passJSON.stringOrNull("organizationName")?.let { pass.creator = it }
 
         PkpassQuirkCorrector().correctQuirks(pass)
-        pass.visualType = PassVisualClassifier.classify(pass)
 
         return pass
     }
@@ -147,9 +142,9 @@ object PkpassReader {
 
     /**
      * The type is the pkpass style found in pass.json (with several, the last of [PassType.pkpassStyles]);
-     * the fields of that style are read, plus a field naming the type.
+     * the fields of that style are read.
      */
-    private fun readTypeAndFields(pass: Pass, passJSON: JSONObject, translation: PkpassTranslation, context: Context) {
+    private fun readTypeAndFields(pass: Pass, passJSON: JSONObject, translation: PkpassTranslation) {
         PassType.pkpassStyles.lastOrNull { passJSON.has(it.pkpassStyleKey) }?.let { pass.type = it }
 
         val styleJSON = pass.type.pkpassStyleKey?.let { passJSON.optJSONObject(it) } ?: return
@@ -160,7 +155,6 @@ object PkpassReader {
         val fields = ArrayList<PassField>()
         FIELD_GROUPS.forEach { fields += readFields(styleJSON, it, translation, hide = false) }
         fields += readFields(styleJSON, BACK_FIELDS, translation, hide = true)
-        fields.add(PassField("", context.getString(R.string.type), context.getString(pass.type.labelRes), false))
         pass.fields = fields
     }
 
